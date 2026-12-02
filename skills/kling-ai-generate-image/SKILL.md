@@ -1,70 +1,56 @@
 ---
 name: kling-ai-generate-image
-description: Generate cinematic-quality images via Kling AI in Pi. Supports T2I and I2I for posters, product photography, ads, and high-visual-quality creative work.
+description: Write or refine Kling AI image prompts, including prompt-only requests, or generate and edit images through the Kling AI MCP. Use for Kling Image 4.0 / 可灵图片 4.0, 8K images, continuous image series, posters, product photography, portraits, covers, advertising stills, visual concepts, and controlled variants.
 ---
 
-# Kling AI Image Generation
+# Kling AI image generation
 
-Turn a creative brief into one well-specified Kling image request. Use only the live tools and schemas from the Kling MCP connection selected by `/kling-region`.
+First follow the core [creative workflow router](../kling-ai/references/workflow-routing.md), even when this Skill is invoked directly. Reuse the selected workflow and save continuation state. A loaded remote workflow owns creative guidance; bypass preserves the original plan. The local prompt, scene, model-preference, quality, and creative QA rules below apply only to the local route. Shared asset, live-capability/schema, authorization, billing, single-submission, and result checks apply to every generation route.
 
-For a prompt or visual plan, return the requested text without starting account discovery. When an edit requires a missing source image, ask for it before preparing generation.
+For prompt-only work on the local route, use [prompt construction](references/prompt-construction.md)
+to decide whether the prompt needs edits. Return the requested prompt and preserve
+composition requirements such as left-side copy space.
+Leave out account queries, uploads, unsolicited submission settings, and invitations
+to generate.
 
-## Contract
+Use the workflow and quality defaults only when preparing or submitting generation.
+If a required image is missing, request it and explain its role before starting
+model discovery. Follow the [core Kling Skill](../kling-ai/SKILL.md) for OAuth, billing,
+submission, and results.
 
-- Use Pi-managed OAuth through `/mcp-auth kling-ai`. Never request or expose API keys, tokens, cookies, authorization headers, or signed URLs.
-- Treat generation as a credit-consuming write action. A request with complete final settings and explicit immediate-submission intent authorizes one submission; otherwise show the final image settings and obtain explicit confirmation immediately before submission. Include any billing disclosure required by the live model.
-- Submit once per approved intent. Never blind-retry an ambiguous or failed submission.
-- Discover the live schema before choosing tools, models, input names, or enumerated values. Live provider fields override examples here.
-- Upload attached reference media with the remote upload tool when required, then reuse the returned provider reference exactly.
-
-Before submission, read the [complete MCP input/output and current model parameter snapshot](../kling-ai/references/mcp-contract.md), then let the current `tools/list` and `who_am_i` override dynamic snapshot values.
+On the local route, read [scene patterns](references/scene-patterns.md) for product, advertising, portrait, poster, or cover work when the request needs further creative direction. For Element reuse or local media on any route, also read the core [asset workflows](../kling-ai/references/asset-workflows.md).
 
 ## Workflow
 
-1. Classify the request using the mode table below.
-2. Read [scene patterns](references/scene-patterns.md) for product, advertising, thumbnail, portrait, editorial, or conceptual work.
-3. Read [prompt construction](references/prompt-construction.md) when the brief is vague, has references, contains exact copy, or needs multiple controlled variants.
-4. Ask only for missing facts that materially change the result: subject/product, intended use, ratio, required copy, or mandatory reference identity.
-5. Among live models compatible with the mode and references, prefer a full-quality model. Prefer a low-cost or fast model only when the user explicitly asks for a draft, speed, or credit savings.
-6. Preserve a supplied prompt when it fits the brief. Otherwise revise only the requested parts or write a prompt that separates subject, action, environment, composition, lighting, palette, material detail, camera language, and exclusions. Translate abstract requests such as “premium,” “cinematic,” or “high quality” into visible lighting, materials, depth of field, color, and composition instead of stacking adjectives.
-7. Once the final settings are authorized under the submission contract, call the live image generation tool once. Preserve the exact `generationId` and any `taskTraceId`.
-8. If the submission is not terminal, poll its status at provider-allowed intervals until success or failure. On user cancellation or current-turn timeout, return the current state and task number.
-9. When `pi-mcp-adapter` renders a returned MCP App resource, treat the App as the only media preview and do not add Markdown image/video syntax, a separate media attachment or thumbnail, or a duplicate download link outside it. If Pi cannot mount the App, provide the text fallback and one primary image link returned by Kling. Show `generationId` as the **task number** and keep `taskTraceId` internal unless troubleshooting requires it.
+For a request to continue after a top-up, start with [resuming a paused generation](../kling-ai/references/tool-workflows.md#resuming-a-paused-generation). Query a known task for the original submission before checking credits or preparing another request.
 
-## Generation modes
+1. Use `text_to_image` for a new image. Use `image_to_image` when source media controls identity, product structure, composition, editable content, or style. An attachment alone does not determine the mode.
+2. Ask only for missing information that materially changes the result: subject, destination and aspect ratio, required copy, reference roles, protected facts, or output count.
+3. Create or reuse the UUIDv7 `taskTraceId` for this objective, follow [capability discovery](../kling-ai/references/capability-discovery.md), and select a compatible tool/model pair from this account's `who_am_i` response. Apply [model parameters](../kling-ai/references/model-parameters.md) before constructing arguments or reference bindings.
+4. On the local route, for each new generation, edit, or variant, read [prompt construction](references/prompt-construction.md) to assess an existing prompt or write a new one. Reuse it verbatim when it already meets the request. Remote routes follow only their loaded creative instructions; bypass, status queries, and approved retries with the same parameters skip local prompt review.
+5. Prepare the reference images. Reuse valid original references on continuation and refresh expired ones. Bind the exact returned URL to each live required slot, including `image_1` when declared, and use the schema's exact `inputType` literal. Never silently degrade to text-to-image after an upload failure.
+6. Show the final mode, including Series Mode when selected, model, prompt summary, resolution, aspect ratio, output count, and reference roles. Obtain explicit approval under the core Skill's billing rule; honor an existing explicit authorization for the final settings.
+7. Follow the [submission workflow](../kling-ai/references/tool-workflows.md#generation). Check the top-level model and required arguments and inputs, then call `query_membership_and_credits` on the same connection immediately before `text_to_image` or `image_to_image`. If the balance is unavailable, nonpositive, or explicitly insufficient, preserve the request and pause submission.
+8. Once approved and the balance check permits it, submit once and follow the core Skill's [generation and results](../kling-ai/SKILL.md#generation-and-results). If image-to-image returns a resource error, follow [upload troubleshooting](../kling-ai/references/troubleshooting.md#upload-or-media-reference-fails) and keep the source image task ID separate from the current submission's task ID.
 
-| User intent | Mode | Required interpretation |
-| --- | --- | --- |
-| Text-to-image | New image | No source image controls identity or composition. Build the scene from the text brief. |
-| Image-to-image | Edit or reference-guided image | At least one image controls content, identity, product geometry, composition, or style. Assign every input an explicit role. |
-| Element subject reference | Image-to-image | Read the Element first, confirm it is an image subject, and use only an image-to-image model whose live schema explicitly supports `elements`. Text-to-image never uses Elements. |
-| Restyle | Focused image-to-image change | Lock all unspecified source facts and name the one allowed change. |
-| Status check | Read-only | Do not call a generation tool; query the existing task. |
+## Mode rules
 
-Do not silently switch modes. An attached image is not automatically an image-to-image instruction: if the user asks for an unrelated new image, ignore it only after confirming it is irrelevant. Conversely, never reduce an explicit image-to-image request to text-to-image after an upload or schema failure.
+- For a named model such as Kling Image 4.0 / 可灵图片 4.0, match the live name or declared alias and pass the exact returned model ID. If the requested model or an explicitly requested `defaultModel` is unavailable or incompatible, report the limitation before submission.
+- When the user leaves the model open, prefer Kling Image 4.0 for image generation and editing whenever the current account returns a compatible tool/model pair. If it is unavailable or incompatible, prefer a compatible live `defaultModel`, then another compatible live model.
+- The [Kling Image 4.0 guide](https://kling.ai/quickstart/kling-image-4-user-guide) documents native 8K and up to 10 related images from one prompt in Series Mode. For a series, verify that the same live tool/model supports series mode, the requested count and resolution together, and any required references. Set the declared series, count, and resolution controls. Multiple outputs alone do not establish series support. If the requested combination is unavailable, explain the specific limitation and preserve the request for review.
+- Element support follows the selected model's declared resource types and binding argument, not the entry point name.
+- Image-to-image may use one or more images with explicit roles. State the purpose of every image when multiple references are present.
+- Before using an Element subject, follow the core asset workflow, call `element_get`, and choose a model that explicitly supports the resource type and binding argument. Check individual and combined reference caps, and bind the exact ID with the model's declared prompt and structured syntax.
+- For a variant, lock every fact that the user did not ask to change. Change one major dimension per confirmed generation.
+- A status request uses only `query_tasks`; it does not create an image.
 
-Before calling the tool, check the selected mode, ratio, reference roles, and
-allowed changes internally. Do not show a pre-submission process message unless
-you need the user to clarify a missing creative requirement.
+## Quality defaults
 
-## Defaults
+- Prefer live-supported `2k` for normal delivery, `4k` for commercial work, advertising, fine materials, or crop-heavy post-production, and `1k` only for drafts, speed, or credit savings. Never lower a higher live default.
+- For models with a `quality` argument, choose the live middle tier for normal delivery, the high tier for commercial work, and the low tier for drafts.
+- Infer ratio from destination: `1:1` for square social or product media, `4:5` for portrait feeds, `9:16` for stories or vertical covers, and `16:9` for banners or thumbnails.
+- Generate one image unless the user requests more.
+- Unless the user explicitly requests text inside the generated image, prefer a clean image with intentional copy-safe space.
+- Treat brand names, logos, faces, product structure, and user-provided copy as protected facts. Never invent performance, price, certification, ingredients, awards, effects, or statistics.
 
-- Use a supported `2k` setting for a normal deliverable, `4k` for high-quality, commercial, advertising, fine-material, or crop-heavy work, and `1k` only for drafts or speed-first work. Do not lower a higher live model default.
-- When the live model exposes a `quality` argument, use its middle tier for a normal deliverable, its high tier for high-quality or commercial work, and its low tier only for drafts. Obtain the exact value from the live enumeration.
-- Choose ratio from the destination: `1:1` square social/product, `4:5` feed portrait, `9:16` story/vertical cover, `16:9` landscape banner or thumbnail.
-- Generate `1` image unless the user requests multiple results; do not substitute a batch of near-duplicates for a clear creative decision.
-- Prefer a clean image without text unless the user explicitly requires text in the generated artwork.
-- For variants, change one named dimension per approved generation: concept, composition, palette, camera distance, or expression. Do not use near-duplicate prompts.
-- Preserve supplied brand names, labels, logos, faces, and product geometry as locked constraints. Never invent claims, prices, certifications, ingredients, results, or statistics.
-
-## Quality gate
-
-Before submission, check that the brief has one clear focal subject, a readable hierarchy, destination-appropriate safe space, coherent lighting, and no conflicting camera/composition instructions. When the host can inspect outputs, verify reference fidelity, text accuracy, subject count, and obvious artifacts. Do not claim visual QA when inspection is unavailable.
-
-## Failure behavior
-
-- Authorization failure: run `/kling-region`, then direct the user to `/mcp-auth kling-ai`.
-- Unsupported argument: refresh the live schema and revise only the rejected field.
-- Insufficient credits: tell the user to recharge and stop. Do not retry automatically.
-- Lost response: follow the core Skill's unknown-submission workflow.
-- Provider failure: report the provider message and preserve IDs; do not resubmit automatically.
+Before submission, internally check focal subject, visual hierarchy, safe area, lighting, reference roles, and conflicting instructions. Claim visual QA only when the result was actually inspected.

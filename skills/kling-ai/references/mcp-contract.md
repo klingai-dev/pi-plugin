@@ -1,60 +1,42 @@
 # Kling MCP input and output contract
 
-Use this file to verify the tool surface and parameter structure without freezing dynamic model configuration. Resolve facts in this order for every operation:
+This reference records only stable tool-level constraints. Always take models, defaults, enums, required fields, item limits, and media inputs from the current `tools/list` and `who_am_i` response.
 
-1. The connected server's `tools/list` defines callable tools, tool descriptions, and `inputSchema`.
-2. `who_am_i.availableModels` defines models, model arguments, required fields, defaults, allowed values, item limits, and media inputs for each generation tool.
-3. The actual tool response defines additional output fields. Never invent a field when no `outputSchema` or observed response supports it.
-
-## Complete tool surface
+## Tool groups
 
 - Discovery and account: `who_am_i`, `query_membership_and_credits`, `logout`
-- Generation and status: `text_to_image`, `image_to_image`, `text_to_video`, `image_to_video`, `motion_control`, `query_tasks`
-- Assets and reuse: `file_upload`, `motion_library_list`, `element_create`, `element_list`, `element_get`, `element_update`, `element_delete`
+- Generation and status: `text_to_image`, `image_to_image`, `text_to_video`, `image_to_video`, `omni_ref_video`, `motion_control`, `query_tasks`
+- Media and reuse: `file_upload`, `motion_library_list`, `element_create`, `element_list`, `element_get`, `element_update`, `element_delete`
+- Creative workflow discovery, only when present on this connection: `skill_catalog`. Follow [workflow routing](workflow-routing.md) and its live schema; this read-only catalog does not establish model access or authorize generation.
 
-Call a tool only when it exists in the current `tools/list`. Tool, model, and value availability may differ by region or account tier; never assume China and Global expose identical surfaces.
+Call only tools that exist in the current tool list.
 
-## Fixed tool-level inputs
+## Generation request
 
-- The five generation tools accept `model`, `arguments[]`, `inputs[]`, `rationale`, and `taskTraceId`.
-  - `model` must come from the current `who_am_i` list for that tool. Do not guess a default model.
-  - Each `arguments[]` item is `{name, value}` and every `value` is a string. Names, required fields, defaults, allowed values, and `maxItems` come from the selected model.
-  - Each `inputs[]` item is `{name, inputType, url}`. Pass only input names declared by the selected model and use the `inputType` declared by the live schema.
-  - `rationale` explains the user's objective and the reason for parameter choices; it does not replace the creative prompt.
-- `query_tasks`: required `generationId` and optional `taskTraceId`.
-- `file_upload`: `filename`, `contentType`, `size`, and `taskTraceId` as declared by the live schema.
-- `who_am_i`, `query_membership_and_credits`, `logout`, `motion_library_list`, and `element_list`: optional `taskTraceId` only.
-- `element_get` and `element_delete`: `id` plus optional `taskTraceId`; enforce the actual required rule from the tool description before calling.
-- `element_create`: `name`, `description`, `resource`, `tags`, and `taskTraceId`.
-- `element_update`: the create fields plus `id`. Call `element_get` first and send a complete update object so omitted fields are not cleared accidentally.
+- Generation tools normally use `model`, `arguments[]`, `inputs[]`, `rationale`, and `taskTraceId`; the live tool `inputSchema` defines the actual outer request and encoding. Omit unused inputs when allowed, but never omit required media.
+- Always pass the exact canonical model ID returned by `who_am_i` for the selected tool in the top-level `model` field, even when an older schema omits it from `required`. Reject a missing, null, empty, or whitespace-only value before submission. Putting the model name in the prompt does not set the field.
+- Each `arguments[]` item is `{name, value}`. Pass each declared parameter at most once and include all required parameters. Pass `value` as a string when required, including for numbers, booleans, and serialized arrays. Include an effective `prompt` when required, using an empty string only when the selected mode explicitly allows it and it matches the request. Check resolution against the selected model's exact field, enum, and conditions.
+- Each `inputs[]` item is `{name, inputType, url}`. Fill the selected model's exact required slots, such as `image_1` when declared. Use the live tool schema's exact `inputType` literal, including uppercase `URL` when declared, and the complete [media URL](asset-workflows.md#local-media-uploads).
+- `rationale` explains the user's objective and parameter choices. It does not replace the generation prompt.
+- `taskTraceId` is a UUIDv7. Reuse it for one objective and create a fresh value for an unrelated objective. It is a trace identifier, with no idempotency guarantee.
 
-Use an RFC 4122 UUIDv7 for `taskTraceId`. Reuse it across discovery, upload, generation, and status calls for one user objective; create a new value when the user switches to an unrelated objective.
+Follow [capability discovery](capability-discovery.md) before submission and reuse its successful response for the same preparation unless invalidated. Model capabilities come from `who_am_i`, while request structure comes from the tool `inputSchema`; general descriptions do not expand model capabilities. Refresh inconsistent definitions and stop if no valid request satisfies both. Apply the selected model's [parameter and combination constraints](model-parameters.md).
 
-## Dynamic model parameters
+## Stable gates
 
-Before any generation submission, call `who_am_i` and read the target tool and model fields:
+- Element support is model-specific, not determined by an entry point's name. Do not pass an Element or prompt binding unless the selected model explicitly declares the binding argument and support for that resource type.
+- Call `element_get` before using an Element. Check `elementSupport`, required media, individual and combined caps, and reference-video conditions for the selected model, including omni reference.
+- `motion_control` requires a subject image. Follow the tool description when choosing exactly one motion source: a library `motionId` or a source video.
+- When a model requires media from `file_upload`, do not pass a local path or arbitrary external URL directly.
+- Never pass an undeclared argument, input name, or enum value.
 
-- `arguments[]`: `name`, `required`, `default`, `allowedValues` / `allowed_values`, `maxItems`, and `description`;
-- `inputs[]`: `name`, `required`, and `description`;
-- use aliases only to understand user intent and submit the canonical `model` name.
+## Elements
 
-For the complete current Global model names, arguments, defaults, allowed values, item limits, and inputs, read the [model parameter snapshot](model-parameters.md) during verification or troubleshooting. The live `who_am_i` remains authoritative at call time.
-
-When a tool description conflicts with `who_am_i`, enforce the stricter tool-level constraint and stop an unsafe submission. Preserve these gates:
-
-- `text_to_image` and `text_to_video` do not use Elements; never pass `elements` or `<<<id>>>`;
-- call `element_get` before binding an Element; route image Elements only to an `image_to_image` or `image_to_video` model whose live schema supports `elements`, and route video Elements only to a compatible `image_to_video` model;
-- `motion_control` requires a subject `image` and exactly one motion source: library `motionId` or input `video`; obtain direction, resolution, and sound arguments from the live model schema;
-- when a model requires a URL returned by `file_upload`, do not pass a local path or arbitrary external URL directly;
-- never pass an argument, input name, or enum value absent from the live model schema.
-
-## Element resources
-
-- Image Element: `resource.cover` plus 1–3 `resource.secondary[{name,inputType,url}]`; do not also pass `resource.video`.
-- Video Element: `resource.video`, optionally `resource.voice` when the live description allows it; do not also pass `cover` or `secondary`.
-- Provide at least one `tags` item and use only tags declared by the current tool description.
-- `element_delete` removes user data and requires explicit confirmation immediately before the call.
-- If an image Element's cover cannot be safely replaced through update, explain that delete-and-recreate is required and wait for confirmation.
+- An image Element uses a cover and the provider-allowed number of secondary images. Do not combine it with a video resource.
+- A video Element uses a video resource and may include voice only when the tool allows it. Do not combine it with cover or secondary images.
+- Use only tags declared by the tool description.
+- Call `element_get` before `element_update`, then update the complete object so omitted fields are not cleared accidentally.
+- Obtain explicit user confirmation before deletion or a delete-and-recreate workflow.
 
 ## Known outputs
 

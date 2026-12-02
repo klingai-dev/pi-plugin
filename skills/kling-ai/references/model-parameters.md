@@ -1,65 +1,69 @@
-# Global MCP current model parameter snapshot
+# Parameters for the selected model
 
-Audit date: 2026-08-19. Source: live `who_am_i.availableModels` from `https://kling.ai/mcp/plugin`.
+Read after [capability discovery](capability-discovery.md). Use the chosen tool/model pair's complete live `arguments`, `inputs`, defaults, enums, and conditional constraints. These rules do not supply a static model or specification table.
 
-This is a complete verification snapshot, not a permanent source of truth. Call `who_am_i` again before submission and use current values when models, defaults, allowed values, required fields, or inputs change. Every `arguments[].value` is sent as a string, including booleans and JSON arrays.
+## Request and output settings
 
-## Complete input-name index
+- Treat the model's arguments and inputs as field allowlists. Satisfy required fields and dependencies; omit undeclared fields and irrelevant optional fields. When there are no inputs, omit `inputs` unless the tool schema requires otherwise.
+- Pass each argument name once and encode numbers, booleans, and JSON arrays as required by the tool schema. Use only exact enum values. Rebuild the request when changing models; do not carry over the previous model's fields.
+- Honor explicit user settings first, then the selected creative workflow's settings, only within legal choices and compatible defaults. Apply bundled quality/model preferences only on the local route under [workflow routing](workflow-routing.md). Never use prompt text to simulate an unsupported resolution, input, or sound capability. Unsupported required settings need resolution before submission.
+- Bind each explicit setting to its declared argument or verify that the model fixes it at the requested value. Duration in the prompt alone leaves the duration setting at its default.
+- Pass an explicit aspect ratio when the selected model supports it with the given inputs, including a first frame. If no ratio was requested, follow the live rule for preserving the first frame or choose a legal ratio from the destination or compatible default. Use automatic ratio only with compatible inputs. If the model has no ratio field, check that its fixed behavior satisfies any required ratio.
+- Duration must accommodate action, dialogue, pauses, and the ending within live limits. Do not delete dialogue, speed it up, or split it into multiple paid tasks to hide a conflict.
+- Content-expanding defaults must respect the user's intent: if declared and supported, explicitly select one result, a single continuous shot, and no generated sound unless the request calls for more. This includes fields such as `imageCount`, `prefer_multi_shots`, `enable_audio`, and `enable_asmr` only when that model declares them. If the model cannot meet the requested output structure or silence, explain the limitation.
+- Respect single-value enums: if `prefer_multi_shots` is declared and allows only `true`, never send `false`. Whether to omit an optional field follows the live schema and its default. This field describes smart shot splitting; its presence does not prove that every output must contain multiple shots. Neither omitting it nor choosing an entry point without it guarantees a single shot. Describe a continuous-shot prompt as the requested intent, not a guaranteed result; do not recommend another entry point as a guarantee without an explicit live capability. Do not infer an output guarantee or switch models solely from this field.
 
-- Multi-image references: `image_1`, `image_2`, `image_3`, `image_4`, `image_5`, `image_6`, `image_7`, `image_8`, `image_9`, `image_10`.
-- First and last frames: `first_image`, `tail_image`.
-- Version 2.1 references: `subject_image_0`, `subject_image_1`, `subject_image_2`, `subject_image_3`, `scene_image`, `style_image`.
-- Motion control: `image`, `video`.
+### Binding example
 
-Pass a name only when it is declared in the current inputs array for the target model.
+When the live outer schema uses an array of name/value pairs, a request for a
+7-second, 9:16 clip needs separate entries like these, provided the selected model
+declares both values:
 
-## `text_to_image`
+```json
+{
+  "arguments": [
+    {"name": "prompt", "value": "The creative description..."},
+    {"name": "duration", "value": "7"},
+    {"name": "aspect_ratio", "value": "9:16"}
+  ]
+}
+```
 
-- `gemini-3.1-flash-image`: required `prompt`; `img_resolution=2k` (`0.5k/1k/2k/4k`); `aspect_ratio=16:9` (`1:1/1:4/1:8/2:3/3:2/3:4/4:1/4:3/4:5/5:4/8:1/9:16/16:9/21:9`); `imageCount=1` (`1–9`); no inputs.
-- `gpt-image-2`: required `prompt`; `img_resolution=2k` (`1k/2k/4k`); `quality=medium` (`low/medium/high`); `aspect_ratio=1:1` (`1:1/2:3/3:2/3:4/4:3/4:5/5:4/9:16/16:9/21:9`); `imageCount=1` (`1–9`); no inputs.
-- `gemini-3-pro-image`: required `prompt` and `img_resolution` (`1k/2k/4k`); `aspect_ratio=1:1` (`1:1/2:3/3:2/3:4/4:3/4:5/5:4/9:16/16:9/21:9`); `image_count=1` (`1–9`); no inputs.
-- `kling-image-v3_0_omni`: required `prompt`; `img_resolution=4k` (`1k/2k/4k`); `aspect_ratio=3:4` (`auto/9:16/2:3/3:4/1:1/4:3/3:2/16:9/21:9`); `imageCount=1` (`1–9`); `elements` max 10; no inputs.
-- `kling-image-o1`: required `prompt`; `img_resolution=2k` (`1k/2k`); `aspect_ratio=3:4` (`9:16/2:3/3:4/1:1/4:3/3:2/16:9/21:9`); `imageCount=1` (`1–9`); `elements` max 10; no inputs.
-- `kling-image-v3_0`: required `prompt`; `img_resolution=2k` (`1k/2k`); ratio values as O1; `imageCount=1` (`1–9`); `elements` max 10; no inputs.
-- `kling-image-v2_1`: required `prompt`; `img_resolution=2k` (`1k/2k`); ratio values as O1; `imageCount=1` (`1–9`); no inputs.
+Add the requested resolution, count and sound controls in the same format when
+declared. Do not nest those settings inside the prompt item or encode the whole
+request as its text. Keep reference inputs in the outer schema's input slots.
+Before sending, compare every explicit requirement with the actual serialized
+value or supported input; build the result summary from those values afterward.
 
-The tool-level description forbids Elements for `text_to_image`. Never pass `elements` or `<<<id>>>`, even when `who_am_i` lists that argument.
+### HDR video output
 
-## `image_to_image`
+- When the user requests HDR output, the selected pair must declare `hdr` with the value `hdr`. Pass `{"name": "hdr", "value": "hdr"}` in `arguments` and explicitly pass a compatible `resolution` of `1080p` or `4k`. Prefer 1080p when the user leaves the resolution open and the account supports it.
+- The declared default `none` leaves HDR off. Preserve that default when HDR is unspecified. Treat lighting and contrast cues in the prompt as visual style, and use the `hdr` argument for the file's output mode.
+- If the user requests both HDR and 720p, or the requested model cannot deliver HDR at the requested resolution, explain the conflict and get approval for compatible settings before submission.
+- Apply input dynamic-range constraints independently. In Kling 4.0 omni reference, direct `video_*` inputs require SDR even for an HDR output. Ask for an SDR version if a required direct reference is HDR.
 
-- `gemini-3.1-flash-image`: required `prompt`; `img_resolution=2k` (`0.5k/1k/2k/4k`); optional `aspect_ratio` (`1:1/1:4/1:8/2:3/3:2/3:4/4:1/4:3/4:5/5:4/8:1/9:16/16:9/21:9`); `imageCount=1` (`1–9`); required `image_1`, optional `image_2` through `image_10`.
-- `gpt-image2`: required `prompt`; `img_resolution=2k` (`1k/2k/4k`); `quality=medium` (`low/medium/high`); `aspect_ratio=1:1`; `imageCount=1` (`1–9`); required `image_1`, optional `image_2` through `image_10`.
-- `gemini-3-pro-image`: required `prompt` and `img_resolution` (`1k/2k/4k`); `aspect_ratio=16:9`; `image_count=1` (`1–9`); required `image_1`, optional `image_2`.
-- `kling-image-v3_0_omni`: required `prompt`; `img_resolution=4k` (`1k/2k/4k`); `aspect_ratio=3:4` including `auto`; `imageCount=1` (`-1` or `1–9`); `story_mode=false`; `elements` max 10; required `image_1`, optional `image_2` through `image_10`.
-- `kling-image-o1`: required `prompt`; `img_resolution=2k` (`1k/2k`); ratio includes `auto`; `imageCount=1` (`1–9`); `elements` max 10; required `image_1`, optional `image_2` through `image_10`.
-- `kling-image-v3_0`: required `prompt`; `img_resolution=1k` (`1k/2k`); ratio includes `auto`; `imageCount=1` (`1–9`); `elements` max 10; required `image_1`, optional `image_2` through `image_10`.
-- `kling-image-v2_1`: optional `prompt`; `aspect_ratio=1:1` (`9:16/2:3/3:4/1:1/4:3/3:2/16:9/21:9`); `imageCount=1` (`1–9`); optional `subject_image_0` through `subject_image_3`, `scene_image`, and `style_image`.
+## References and Elements
 
-For `kling-image-v2_1`, each `subject_image_N` description requires a same-URL `raw_subject_image_N`, and subject/scene/style must total at least two distinct references. The current inputs array omits raw fields; do not guess a submission until the schema conflict is fixed.
+Apply only when using actual/required reference inputs or Elements. Read [asset workflows](asset-workflows.md) for lookup and upload operations.
 
-## `text_to_video`
+- Map each real asset to its declared input slot and prompt reference. Distinguish first/tail frames, identity/product references, style, motion, and source material for editing. Follow the selected model's binding syntax; do not copy syntax from another model.
+- For keyframes, preserve frame order and describe transitions. Do not invent intermediate-frame slots, timestamps, or a frame-count formula. A first frame controls the opening, not all subsequent camera movement.
+- Validate accepted resource origin, format, size, dimensions, and per-resource/total duration from live constraints. Inspect actual metadata when possible; never claim validation based only on filenames. Do not silently remove required assets after an upload failure or to fit a limit.
+- Call `element_get` before reuse and check the actual resource type. The model must declare both the binding argument and support for that Element type. Follow `elementSupport` restrictions on image/video types, individual and total counts, and conditions when reference video is present. An Element does not replace required image inputs; a video Element's cover is not a substitute for the video resource.
+- Check `maxItems` and `combinedItemCap` when declared. For `combinedItemCaps[]`, evaluate `whenAnyInputPrefixes` and `whenNoneInputPrefixes` against actual inputs, and satisfy every applicable cap. Count actual items, not the highest numbered slot; count Elements as specified. Library storage capacity is separate from the number of references allowed in one generation.
+- Preserve the motion-control requirement for a subject image and exactly one supported motion source. Do not use a preview URL in place of a motion ID.
 
-- `kling-video-v2_6`: required `prompt`; `duration=5` (`5/10`); `aspect_ratio=16:9` (`16:9/9:16/1:1`); `imageCount=1` (`1–4`); `resolution=1080p` (`720p/1080p`); `enable_audio=true`; no inputs.
-- `kling-video-o1`: required `prompt`; `duration=5` (`5/10`); `aspect_ratio=16:9`; `resolution=1080p`; `imageCount=1` (`1–4`); `elements` max 7; no inputs.
-- `kling-video-v3_0_omni`: required `prompt`; `duration=5` (`3–15`); `aspect_ratio=16:9`; `resolution=4k` (`720p/1080p/4k`); `imageCount=1` (`1–4`); `prefer_multi_shots=false`; `enable_audio=false`; `elements` max 7; no inputs.
-- `kling-video-v3_0`: same fields as 3.0 Omni, with `elements` max 3; no inputs.
-- `kling-video-v3_0_turbo`: required `prompt`; `duration=5` (`3–15`); `resolution=1080p` (`720p/1080p`); `imageCount=1` (`1–4`); `aspect_ratio=16:9`; no inputs.
+## Sound and audio
 
-The tool-level description forbids Elements for `text_to_video`. Never pass `elements` or `<<<id>>>`.
+For required silence, select a pair with declared settings that turn off all
+applicable sound sources or an explicit silent-output guarantee. Missing audio
+fields leave sound behavior unknown. Omitting an optional music prompt alone
+gives no guarantee of silence.
 
-## `image_to_video`
+- Distinguish newly generated sound, preserved source-video audio, silence, dialogue, and narration. Map them only to declared controls and values; a tool-level audio description does not establish support for every model.
+- If the model makes `enable_audio` and `keepOriginalSound` mutually exclusive, never enable both. Only send either field if declared. Explain incompatible user requirements rather than hiding the conflict in the prompt.
+- Audio references use only declared audio slots, formats, duration limits, and reference syntax. Never pass audio through image/video slots or assume that accepting audio guarantees voice cloning or exact speech.
+- Preserve user-supplied dialogue verbatim, including speaker, language, tone, and order. Narration does not become on-screen dialogue, and dialogue does not automatically authorize subtitles or slogans.
+- Check timing and audio intent against the prompt and actual parameters before submission. After generation, claim sound or dialogue QA only after inspecting the real audio track; a cover or silent preview is insufficient.
 
-- `kling-video-v2_6`: optional `prompt`; `duration=5` (`5/10`); `imageCount=1` (`1–4`); `resolution=1080p` (`720p/1080p`); `enable_audio=true`; required `first_image`, optional `tail_image`.
-- `kling-video-o1`: required `prompt`; `duration=5` (`3–10`); `aspect_ratio=16:9`; `resolution=1080p`; `imageCount=1` (`1–4`); `elements` max 7; required `image_1`, optional `image_2` through `image_7`.
-- `kling-video-v3_0_omni`: required `prompt`; `duration=5` (`3–15`); `aspect_ratio=16:9`; `resolution=4k`; `imageCount=1` (`1–4`); `prefer_multi_shots=false`; `enable_audio=false`; `elements` max 7; required `image_1`, optional `image_2` through `image_7`.
-- `kling-video-v3_0`: optional `prompt`; `duration=5` (`3–15`); `resolution=4k`; `imageCount=1` (`1–4`); `prefer_multi_shots=true`; `enable_audio=false`; `elements` max 3; required `first_image`, optional `tail_image`.
-- `kling-video-v3_0_turbo`: optional `prompt`; `duration=5` (`3–15`); `resolution=1080p`; `imageCount=1` (`1–4`); required `first_image`.
-
-## `motion_control`
-
-- `kling-video-v2_6`: optional `prompt` and `motionId`; required `motionDirection` (`image_direction/motion_direction`); `resolution=720p` (`720p/1080p`); `keepOriginalSound=true`; required input `image`, optional input `video`.
-- `kling-video-v3_0`: same fields as 2.6 plus `elements` max 1; required input `image`, optional input `video`.
-
-Provide exactly one motion source: `motionId` or input `video`. `image_direction` supports only 3–10 second motion; `motion_direction` follows the motion video.
-
-The current Global `who_am_i` advertises `motion_control`, while some host connector `tools/list` responses expose only the four base generation tools. Call motion control only when it is present in the current Pi `tools/list`; report capability drift otherwise.
+The [archived Global model snapshot](global-model-snapshot.md) records the August 2026 audit. Discover the current account’s capabilities before selecting settings.

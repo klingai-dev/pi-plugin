@@ -66,11 +66,15 @@ The connection is working when Pi returns your account and credit balance.
 
 ## Create with Kling AI
 
-You can ask naturally. The installed `kling-ai` Skill handles account,
-cross-media, upload, Element, motion-library, and task operations, then routes
-creative work to the dedicated `kling-ai-generate-image` or
-`kling-ai-generate-video` Skill. Pi discovers the models and parameters
-available to your account through `who_am_i`.
+For a new prompt, storyboard, or generation request, Pi checks the active
+region's workflow catalog. It loads a matching workflow and reuses it when you
+continue the same task. If the catalog is absent or has no match, Pi uses its
+bundled image or video Skill. You can also ask Pi to use your prompt verbatim
+and skip creative processing. Asking for a plan alone ends with the plan.
+
+Ask for Kling Image 4.0 Series Mode for a sequence of related images, or
+HDR video at 1080p or 4K. Pi checks whether your account supports the
+requested combination before submitting.
 
 ### Generate an image
 

@@ -1,6 +1,6 @@
 {
   "name": "kling-ai-pi",
-  "version": "1.0.6",
+  "version": "1.1.0",
   "type": "module",
   "description": "Kling AI package for Pi with OAuth, MCP Apps, and China/Global regions",
   "license": "MIT",

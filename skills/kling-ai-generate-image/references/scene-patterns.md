@@ -1,44 +1,28 @@
 # Image scene patterns
 
-Select the smallest pattern that matches the user's destination. User-supplied facts and brand assets override every suggestion.
+Choose one primary pattern that fits the destination. User-provided facts and brand assets take precedence.
 
 ## Product and commerce
 
-- **Catalog/studio:** faithful product geometry, neutral or brand-color sweep, controlled softbox reflections, grounded shadow, clean margins, no decorative clutter.
-- **Lifestyle:** show the product being used in a believable environment; make hands, scale, and interaction physically plausible.
-- **Close-up demonstration:** macro or tight crop around texture, mechanism, application, or material finish; keep enough context to identify the product.
-- **Hero banner:** wide composition, product on one power third, deliberate negative space for real layout text, strong foreground/background separation.
-- **Marketplace secondary image:** one benefit or use case per frame; avoid unverified badges, measurements, claims, or fake UI.
-- **Conceptual product:** surreal suspension, liquid/splash, sculptural set, miniature world, or CGI-like material treatment while preserving the real product and label.
-- **Restyle:** lock subject geometry and requested copy; change only season, environment, palette, lighting, or styling.
+- Studio catalog: accurate structure, neutral or brand-color backdrop, controlled soft light, and a grounded shadow without unrelated props.
+- Lifestyle: a credible environment and use case with plausible hands, scale, and physical interaction.
+- Material close-up: tight framing around texture, mechanics, or surface detail while preserving enough context to identify the product.
+- Hero banner: place the product near one side's focal area and preserve negative space for deterministic typography.
+- Concept visual: suspension, liquid, miniature scenes, or CGI-like materials are allowed, but the real product structure and label must remain accurate.
 
 ## Advertising and social
 
-- **Static ad:** one hook, one subject, one visual proof, and clear copy-safe space. Avoid making the image itself carry long marketing copy.
-- **UGC still:** casual camera height, believable home/street setting, natural imperfection, authentic handling; do not fabricate testimonials.
-- **Social carousel:** define a shared palette, lens, lighting, margins, and product scale, then give each slide one distinct role.
-- **Pinterest/editorial pin:** vertical storytelling, tactile detail, layered depth, aspirational but plausible styling.
-- **Campaign key visual:** iconic silhouette, memorable color mechanism, one dominant visual metaphor, simplified background.
+- Static ad: one hook, one subject, one piece of visual evidence, and a clear copy-safe area.
+- UGC still: a credible phone-camera angle, natural environment, and realistic handling without fabricated testimonials.
+- Carousel: establish consistent color, lens, light, margins, and product scale, then give each frame one distinct communication task.
+- Campaign key visual: a memorable silhouette, a deliberate color mechanism, one dominant metaphor, and a simplified background.
 
-## People and identity
+## People, covers, and posters
 
-- **Portrait/editorial:** specify framing, expression, gaze, wardrobe, background, key/fill/rim lighting, and texture. Keep skin and facial structure natural unless stylization is requested.
-- **Reference identity:** identify each reference by role and order. Lock bone structure, skin tone, hairline, distinctive features, and age presentation without beautifying or averaging.
-- **Fashion/try-on:** preserve garment cut, material, pattern, fastening, logo placement, and fit; use plausible anatomy and fabric tension.
+- Portrait: define framing, expression, gaze, wardrobe, background, key/fill/rim light, and natural facial structure.
+- Identity reference: lock bone structure, skin tone, hairline, apparent age, and distinguishing traits.
+- Vertical cover: keep the key action in the upper focal area and reserve lower interface-safe space.
+- Landscape thumbnail: one dominant face or object, strong subject separation, little clutter, and readability at small size.
+- Poster: one visual proposition, deliberate hierarchy, clean copy space, and controlled color.
 
-## Covers and thumbnails
-
-- **YouTube 16:9:** one dominant face/object, strong information gap, bright subject separation, minimal clutter, readable at small size, truthful to the video.
-- **Shorts/story 9:16:** keep faces and key action in the upper two-thirds; reserve lower safe area for platform UI.
-- **Poster:** one visual thesis, deliberate hierarchy, clean copy area, recognizable silhouette, controlled palette.
-- Do not copy a reference thumbnail's exact identity or composition. Extract only generic energy, framing, palette, and layout logic.
-
-## Concept selection
-
-When the user requests ideas, propose three materially different routes, for example:
-
-1. Product truth — literal demonstration or faithful hero shot.
-2. Human outcome — lifestyle moment showing use and emotion.
-3. Visual metaphor — symbolic, surreal, or scale-based concept.
-
-Label each route with intended use, focal subject, composition, palette, and why it communicates quickly.
+When the user asks for creative directions, offer three materially different options - product fact, human context, and visual metaphor - then generate only after the user selects one. Do not submit three billable tasks automatically.

@@ -1,50 +1,43 @@
 # Image prompt construction
 
-## Prompt order
+## Decide whether to edit
 
-Write prompts in this order:
+- Honor a request to use the prompt verbatim. When the user supplies a prompt, check the subject, protected facts, scene, composition, lighting, style, and constraints that matter for the requested use. Leave discretionary details to the model.
+- If the prompt is clear, consistent, and already meets the request, return or submit it verbatim. Apply the same check to a general request to optimize it.
+- Resolve consequential gaps, ambiguities, or conflicts using the user's request and references. If a key detail remains unclear, ask before finalizing the prompt. Apply the answer only where it resolves the ambiguity.
+- Change only the text needed to resolve the issue or make the requested edit. If one sentence is enough, append it to the original. For model-specific reference syntax, adjust only the required references.
 
-1. Destination and medium: product photo, editorial portrait, poster, thumbnail, campaign still.
-2. Subject and locked facts: identity, product geometry, exact colors, official logo or copy.
-3. Action or visual idea.
-4. Environment, time, weather, and atmosphere.
-5. Composition: ratio, framing, camera height, lens feel, focal hierarchy, negative space.
-6. Lighting and palette.
-7. Materials, texture, surface detail, and realism/stylization level.
-8. Constraints: subject count, forbidden changes, no extra text/watermark, safe-space requirements.
+## Recommended order
 
-## Reference manifest
+Use the relevant items below when writing a new prompt or filling a gap.
 
-When multiple inputs are used, state their roles before the creative prompt:
+1. Destination and medium: product photograph, editorial portrait, poster, thumbnail, or marketing still.
+2. Subject and protected facts: identity, product structure, exact colors, logo, or copy.
+3. Action or visual concept.
+4. Environment, time, weather, and mood.
+5. Composition: aspect ratio, framing, camera height, focal hierarchy, negative space, and safe areas.
+6. Lighting and color.
+7. Materials, textures, surface detail, and degree of realism.
+8. Applicable constraints such as subject count, locked facts, text restrictions, and watermark requirements.
 
-```text
-REFERENCE 1 = primary subject identity
-REFERENCE 2 = product geometry and label
-REFERENCE 3 = official logo; preserve exact shape and colors
-```
+Translate abstract requests such as "premium," "cinematic," or "high quality" into visible lighting, depth of field, material, color, and composition decisions instead of stacking adjectives.
 
-Do not use a style reference as an identity reference. Describe the transferable characteristics instead.
+## Continuous image series
+
+State what stays consistent across the set, such as the subject's appearance, outfit, location, and lighting. Then describe each image in narrative order with one distinct action or composition per image. Ask for separate images in one generation and describe shared references once.
+
+## Multiple references
+
+Assign roles before writing the creative prompt. Identity, product structure, composition, style, and official logo references are not interchangeable. Transfer only the visual traits the user selected from a style reference; do not transfer identity or composition unintentionally.
 
 ## Exact text
 
-- Preserve user copy character-for-character.
-- Prefer generating a text-free base with deliberate copy-safe space when typography can be added by a deterministic design tool later.
-- If the user explicitly wants baked text, state the exact text once, request no other readable text, and warn that generated typography may need review.
+- Preserve user-provided copy verbatim.
+- If the user chooses to add the text in post-production, reserve space for it in the base image.
+- For generated text, include the exact copy and any placement, hierarchy, or language the user specifies. Leave unspecified typography, color, and margins to the model. If the user asks to add a single headline, add that headline and preserve existing labels. Restrict other text only when the user asks. Check spelling and legibility when inspecting the result.
 
 ## Controlled variants
 
-Generate separate prompts rather than requesting a batch of near-duplicates. Keep locked facts identical and vary one axis:
+Keep protected facts identical and change only one dimension at a time: concept, camera distance, composition, mood, color, or expression and action. Do not replace a clear creative decision with a batch of near-duplicates.
 
-- concept: literal / human / metaphorical
-- camera: macro / medium / environmental wide
-- composition: centered / power-third / overhead
-- mood: bright commercial / premium restrained / energetic saturated
-- expression or action
-
-## Avoid
-
-- Empty praise such as “beautiful” without visual evidence.
-- Contradictory directions such as minimal and densely layered, or macro and full environmental wide.
-- Long negative lists that repeat the positive brief.
-- Unverified product claims, medical outcomes, prices, awards, certifications, or statistics.
-- Assuming a particular model or argument exists without checking the live schema.
+Avoid conflicting camera instructions, long repetitive negative lists, and unverified product or brand claims.

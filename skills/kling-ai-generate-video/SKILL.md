@@ -1,78 +1,51 @@
 ---
 name: kling-ai-generate-video
-description: Generate cinematic-quality videos via Kling AI in Pi. Supports T2V and I2V with smooth motion and narrative coherence for product demos, ads, short films, and social content.
+description: Write Kling AI / 可灵 video prompts and storyboards, prepare video settings including HDR for approval, and submit authorized text-to-video, image-to-video, omni reference, keyframe, or motion-control requests through the Kling AI MCP.
 ---
 
-# Kling AI Video Generation
+# Kling AI video generation
 
-Translate a user brief into a coherent Kling motion plan and one approved remote generation request. Use only live tools and schemas from the Kling MCP connection selected by `/kling-region`.
+Deliver the user's current step. Use the execution workflow only when preparing or submitting generation. The [core Kling Skill](../kling-ai/SKILL.md) owns OAuth, billing, task identity and result handling.
 
-For a prompt or storyboard, return the requested text without account discovery. If the request requires a missing first frame, subject, or motion source, ask for it before discovery or upload.
+First follow the core [creative workflow router](../kling-ai/references/workflow-routing.md), even when this Skill is invoked directly. Reuse the selected workflow and save continuation state. A loaded remote workflow owns creative guidance; bypass preserves the original plan. The local motion, scene, model-preference, quality, and creative QA rules below apply only to the local route. Shared asset, live-capability/schema, authorization, billing, single-submission, and result checks apply to every generation route.
 
-## Contract
+## Choose the current step
 
-- Use Pi-managed OAuth through `/mcp-auth kling-ai`. Never request or expose API keys, tokens, cookies, authorization headers, or signed URLs.
-- Treat generation as a credit-consuming write action. A request with complete final settings and explicit immediate-submission intent authorizes one submission; otherwise show the final video settings and obtain explicit confirmation immediately before submission. Include any billing disclosure required by the live model, including input-video duration if it contributes to per-second billing.
-- Submit once per approved intent. Never automatically retry a failed or ambiguous generation.
-- Discover live tools and schemas at runtime. Do not hard-code model names, input roles, duration values, or multi-shot fields from examples.
-- Upload attached media through the remote upload tool when required and preserve the exact returned reference.
+- **Prompt or storyboard only:** on the local route, use [motion and shots](references/motion-and-shots.md) to assess existing text or guide new writing; otherwise use the selected remote or bypass route. Deliver the requested text. Leave out model/balance queries, uploads, unsolicited submission settings, and invitations to generate.
+- **Final settings for approval:** discover compatible capabilities, present a complete proposal, and wait for approval.
+- **Authorized generation:** run the workflow below and honor approval already given for those settings.
+- **Continue after a top-up:** follow [resuming a paused generation](../kling-ai/references/tool-workflows.md#resuming-a-paused-generation). Preserve the original settings and reference roles, including any first-frame slot.
+- **Existing task:** follow the core status workflow and query the known `generationId` once.
 
-Before submission, read the [complete MCP input/output and current model parameter snapshot](../kling-ai/references/mcp-contract.md), then let the current `tools/list` and `who_am_i` override dynamic snapshot values.
+When preparing generation with a missing required asset, ask only for that asset
+and explain its role. For example, "请发商品图片或可访问的图片链接，我会用它作首帧。"
+Wait for the asset before model discovery or upload.
+
+On the local route, read [scene patterns](references/scene-patterns.md) for product, advertising, social, or cinematic work when the request needs further creative direction. For Elements, the motion library, or local media on any route, also read the core [asset workflows](../kling-ai/references/asset-workflows.md).
 
 ## Workflow
 
-1. Classify the request using the mode table below.
-2. Read [scene patterns](references/scene-patterns.md) for the matching format.
-3. Read [motion and shot planning](references/motion-and-shots.md) for camera choreography, image-to-video constraints, multi-shot continuity, or timed narration.
-4. Ask only for missing creative facts that materially change the result: duration, destination ratio, required references, narration/copy, or shot structure.
-5. For text-led requests, compare `text_to_video` with `omni_ref_video` when available. For image-led requests, compare `image_to_video` with `omni_ref_video`. An Omni model is eligible for pure text if its live schema requires no media. Select a tool/model pair that meets the required settings and inputs. Honor the requested model, speed and budget before applying quality preferences. Name the actual returned variant, including Kling 4.0 or Kling 4.0 Flash when eligible.
-6. Preserve a suitable supplied prompt. Otherwise revise only what is required or write a motion-first prompt describing subject action, camera action, environmental motion, timing, continuity, and protected elements. Translate abstract requests such as “cinematic,” “premium,” or “high quality” into camera movement, lighting, materials, depth of field, motion rhythm, and composition instead of stacking adjectives.
-7. Once the final settings are authorized under the submission contract, call the selected live generation tool once. Preserve `generationId` and any `taskTraceId`.
-8. If the submission is not terminal, poll its status at provider-allowed intervals until success or failure. On user cancellation or current-turn timeout, return the current state and task number.
-9. When `pi-mcp-adapter` renders a returned MCP App resource, treat the App as the only media preview and do not add Markdown image/video syntax, a separate media attachment or thumbnail, or a duplicate download link outside it. If Pi cannot mount the App, provide the text fallback and one primary video link returned by Kling. Show `generationId` as the **task number** and keep `taskTraceId` internal unless troubleshooting requires it.
+1. **Capture the request.** Record the user's model restriction, duration, ratio, resolution, dynamic range (HDR or SDR), count, sound, shot intent, and reference roles. Clarify only unresolved choices that materially change the result. Create or reuse the UUIDv7 `taskTraceId` under the core Skill.
+2. **Discover candidates.** Follow [capability discovery](../kling-ai/references/capability-discovery.md) and [video routing](references/model-routing.md). Compare `text_to_video` and `omni_ref_video` for text-driven requests, or `image_to_video` and `omni_ref_video` for image-driven requests, when present. Keep text-only omni models eligible even without attachments.
+3. **Match the requirements.** Choose one live tool/model pair that supports the requested model, output settings, sound and input roles. Required HDR needs a declared HDR mode compatible with the requested resolution. Required silence needs a declared sound-off value or an explicit silent-output guarantee. A required first frame needs a dedicated frame input. Recommend V4 only when an eligible V4 pair was returned. If no pair meets the requirements, explain the conflict and stop.
+4. **Build and verify the request.** Read the selected tool's complete `inputSchema`, using the Pi MCP proxy’s `describe` operation. Use [model parameters](../kling-ai/references/model-parameters.md) to bind settings such as duration and an explicit first-frame aspect ratio to the request. On the local route, for each new generation, edit, or variant, read [motion and shots](references/motion-and-shots.md) to assess an existing prompt or write a new one. Reuse it verbatim when it already meets the request. Remote routes follow only their loaded creative instructions; bypass, status queries, and approved retries with the same parameters skip local prompt review. Prepare media for the selected pair and stop on upload failure. Check the exact top-level model, required prompt and frame slots, and any requested resolution such as `1080p` against the selected model's live enum and conditions.
+5. **Present settings and submit with approval.** Show the selected pair, prompt summary, output settings including the requested dynamic range and resolution, shot structure, reference roles and required billing disclosure. Follow the [submission workflow](../kling-ai/references/tool-workflows.md#generation) for the approval, balance check, and single submission. Use the core App or headless result workflow after acceptance. For an invalid first frame or omni reference, follow [upload troubleshooting](../kling-ai/references/troubleshooting.md#upload-or-media-reference-fails).
 
-## Generation modes
+## Mode rules
 
-| User intent | Mode | Required interpretation |
-| --- | --- | --- |
-| Text-to-video | Generate | No source image controls the opening frame. Define the opening composition from text. |
-| Image-to-video | Image-to-video | One or more images control the first frame, last frame, identity/product reference, or visual reference. Assign each role explicitly. |
-| Motion control | Motion transfer | Require a subject image and exactly one motion source: library `motionId` or a motion-source video. Obtain all other fields from the live model schema. |
-| Storyboard | Single approved video plan | Split timing and continuity deliberately; do not submit one task per shot unless the user explicitly approves separate tasks. |
-| Status check | Read-only | Do not call a generation tool; query the existing task. |
+- Element use requires explicit support for its resource type and binding argument in the selected model; do not infer it from the entry point name.
+- Image-to-video and omni reference distinguish first frame, tail frame, keyframes, identity or product reference, style, video, and audio. Pass only roles declared by the selected model and satisfy all conditional combination limits. Pure-text omni reference requires a model that permits no media input.
+- Keep audio references, generated sound, and original-sound retention distinct. Use the selected model's declared audio controls and input slots. Describe the submitted controls separately from audio or video quality you inspected.
+- For a continuous-shot request, express that intent in the prompt and use only legal shot settings. If the user needs a hard guarantee, require explicit model support before submitting.
+- Motion control requires a subject image. Choose exactly one motion source - a motion-library ID or a source video - as directed by the live tool. Use the core asset workflow to resolve library IDs and validate motion direction and duration.
+- A multi-shot plan is one confirmed video task. Do not submit one generation per shot unless the user explicitly approves separate tasks.
 
-For image-to-video, distinguish these roles before submission:
+## Quality defaults
 
-- **first frame:** lock opening composition and animate forward from it;
-- **last frame:** define the intended destination only when the live schema supports it;
-- **identity/product reference:** preserve subject facts without assuming the input is the first frame;
-- **style reference:** transfer only named visual traits, not identity or composition.
+- Prefer `1080p` for normal delivery and supported `4k` for commercial, large-screen, or post-production work. Use `720p` for drafts, speed, credit savings, or model limitations. Never lower a higher live default.
+- Use about 5 seconds for one action or shot, about 10 seconds for dialogue, a complete product action, or two connected beats, and longer only when supported and narratively necessary.
+- Honor the user's explicit duration, ratio, resolution and count before applying defaults. For text-to-video with no requested ratio, infer it from the destination. For image-to-video with no requested ratio, preserve the first-frame composition unless the tool requires a ratio. An explicitly requested ratio must be passed when supported, even with a first frame.
+- Use one primary camera movement in a five-second shot. Use multiple shots only when location, time, scale, or information state changes.
+- Do not add unrequested narration, readable text, extra characters, product claims, prices, endorsements, or certifications.
 
-Do not silently fall back from image-to-video to text-to-video when upload, reference count, or schema validation fails. Report the limitation and let the user revise the request.
-
-Before calling the tool, check the selected mode, reference roles, duration,
-resolution, shot structure, and protected elements internally. Do not show a
-pre-submission process message unless you need the user to clarify a missing
-creative requirement.
-
-## Quality-first defaults
-
-- Use `1080p` for a normal deliverable, `4k` when supported for high-quality, commercial, large-screen, or post-production work, and `720p` only for drafts, speed/cost-first work, or a mode with no higher setting. Do not lower a higher live model default.
-- Use `5` seconds for one action or one shot; prefer `10` seconds for dialogue, singing, a complete product action, or two connected beats; use a longer supported duration only when the narrative requires it. Choose the shortest duration that can complete the idea.
-- Infer text-to-video ratio from the destination: `9:16` for vertical shorts, `1:1` for square feeds, and `16:9` for landscape ads, web, or YouTube. Use `16:9` only when no destination context exists.
-- For image-to-video, preserve first-frame composition by default. Bind an explicit aspect ratio to the live argument when supported with a first frame. If the selected model cannot satisfy a required ratio, resolution, first frame, or silence, explain the limitation before submission.
-- Treat generated sound, an audio reference, and retention of the source soundtrack as separate controls. A required single shot or silent output needs explicit live support.
-- Prefer one continuous shot for a single moment. Use multi-shot only for explicit narrative progression, multiple locations/times, or a requested sequence.
-- Keep the first generation focused. Do not add narration, on-screen copy, extra characters, or product claims that the user did not request.
-
-## Quality gate
-
-Before submission, check that the subject action can fit the duration, camera instructions do not conflict, first/last frame intent is clear, reference identity/product geometry is protected, and multi-shot durations form a coherent whole. For ads and explainers, ensure every shot has a single communication job.
-
-## Failure behavior
-
-- Authorization failure: run `/kling-region`, then direct the user to `/mcp-auth kling-ai`.
-- Invalid argument/model: refresh the live schema and revise only the unsupported field.
-- Insufficient credits: tell the user to recharge and stop. Do not retry automatically.
-- Lost response: follow the core Skill's unknown-submission workflow.
-- Provider failure: report the message and preserve IDs; never resubmit automatically.
+Before submission, internally check whether the action fits the duration, camera instructions conflict, first and tail frame intent is clear, references remain continuous, and multi-shot durations sum correctly. Claim visual QA only when the result was actually inspected.

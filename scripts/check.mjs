@@ -12,6 +12,10 @@ const requiredSkillFiles = [
   "skills/kling-ai/SKILL.md",
   "skills/kling-ai/references/mcp-contract.md",
   "skills/kling-ai/references/model-parameters.md",
+  "skills/kling-ai/references/global-model-snapshot.md",
+  "skills/kling-ai/references/workflow-routing.md",
+  "skills/kling-ai/references/capability-discovery.md",
+  "skills/kling-ai/references/asset-workflows.md",
   "skills/kling-ai/references/prompt-examples.md",
   "skills/kling-ai/references/tool-workflows.md",
   "skills/kling-ai/references/troubleshooting.md",
@@ -20,6 +24,7 @@ const requiredSkillFiles = [
   "skills/kling-ai-generate-image/references/scene-patterns.md",
   "skills/kling-ai-generate-video/SKILL.md",
   "skills/kling-ai-generate-video/references/motion-and-shots.md",
+  "skills/kling-ai-generate-video/references/model-routing.md",
   "skills/kling-ai-generate-video/references/scene-patterns.md",
 ];
 const regions = [
@@ -98,18 +103,18 @@ for (const path of requiredSkillFiles) {
   if (!existsSync(resolve(root, path))) throw new Error(`Pi package is missing required Skill file: ${path}`);
 }
 for (const phrase of [
-  "credit-consuming",
-  "at most once",
+  "consume credits",
+  "one submission attempt",
   "generationId",
   "MCP App resource",
-  "terminal-success result",
+  "terminal success",
   "only media preview",
   "/kling-region",
   "kling-ai-generate-image",
   "kling-ai-generate-video",
-  "until the task succeeds or fails",
-  "For a direct status request",
-  "treat the request as a deliverable",
+  "until terminal",
+  "For an explicit status request",
+  "Never lower a higher live default",
 ]) {
   if (!skill.includes(phrase)) throw new Error(`Pi Skill is missing: ${phrase}`);
 }
@@ -124,6 +129,8 @@ for (const forbidden of ["WorkBuddy", "Plugin-WorkBuddy", "kling-ai-plugin/refer
   if (skillCorpus.includes(forbidden)) throw new Error(`Pi Skills contain a WorkBuddy-specific identifier: ${forbidden}`);
 }
 for (const capability of [
+  "skill_catalog",
+  "omni_ref_video",
   "who_am_i",
   "query_membership_and_credits",
   "logout",
@@ -144,16 +151,21 @@ for (const capability of [
   if (!skillCorpus.includes(capability)) throw new Error(`Pi Skills are missing the MCP capability contract: ${capability}`);
 }
 const imageSkill = readFileSync(resolve(root, "skills/kling-ai-generate-image/SKILL.md"), "utf8");
-if (!imageSkill.includes("supported `2k` setting for a normal deliverable")
-  || !imageSkill.includes("Translate abstract requests")
-  || !imageSkill.includes("visible lighting")) {
-  throw new Error("Pi image Skill must preserve the WorkBuddy Global quality baseline");
+if (!imageSkill.includes("`2k` for normal delivery")
+  || !imageSkill.includes("Kling Image 4.0")
+  || !imageSkill.includes("Series Mode")) {
+  throw new Error("Pi image Skill must preserve the Pi quality baseline");
 }
 const videoSkill = readFileSync(resolve(root, "skills/kling-ai-generate-video/SKILL.md"), "utf8");
-if (!videoSkill.includes("Use `1080p` for a normal deliverable")
+if (!videoSkill.includes("`1080p` for normal delivery")
   || !videoSkill.includes("commercial, large-screen, or post-production work")
-  || !videoSkill.includes("`720p` only for drafts, speed/cost-first work")) {
-  throw new Error("Pi video Skill must preserve the WorkBuddy Global quality baseline");
+  || !videoSkill.includes("`720p` for drafts")) {
+  throw new Error("Pi video Skill must preserve the Pi quality baseline");
+}
+for (const entry of [skill, imageSkill, videoSkill]) {
+  if (!entry.includes("references/workflow-routing.md")) {
+    throw new Error("Every creative entry point must use the workflow router");
+  }
 }
 const mcpContract = readFileSync(resolve(root, "skills/kling-ai/references/mcp-contract.md"), "utf8");
 for (const outputField of [
