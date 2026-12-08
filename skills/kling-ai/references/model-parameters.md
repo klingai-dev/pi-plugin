@@ -10,7 +10,7 @@ Read after [capability discovery](capability-discovery.md). Use the chosen tool/
 - Bind each explicit setting to its declared argument or verify that the model fixes it at the requested value. Duration in the prompt alone leaves the duration setting at its default.
 - Pass an explicit aspect ratio when the selected model supports it with the given inputs, including a first frame. If no ratio was requested, follow the live rule for preserving the first frame or choose a legal ratio from the destination or compatible default. Use automatic ratio only with compatible inputs. If the model has no ratio field, check that its fixed behavior satisfies any required ratio.
 - Duration must accommodate action, dialogue, pauses, and the ending within live limits. Do not delete dialogue, speed it up, or split it into multiple paid tasks to hide a conflict.
-- Content-expanding defaults must respect the user's intent: if declared and supported, explicitly select one result, a single continuous shot, and no generated sound unless the request calls for more. This includes fields such as `imageCount`, `prefer_multi_shots`, `enable_audio`, and `enable_asmr` only when that model declares them. If the model cannot meet the requested output structure or silence, explain the limitation.
+- For images and videos, content-expanding defaults must respect the user's intent: if declared and supported, explicitly select one result, a single continuous shot, and no generated sound unless the request calls for more. This includes fields such as `imageCount`, `prefer_multi_shots`, `enable_audio`, and `enable_asmr` only when that model declares them. If the model cannot meet the requested output structure or silence, explain the limitation.
 - Respect single-value enums: if `prefer_multi_shots` is declared and allows only `true`, never send `false`. Whether to omit an optional field follows the live schema and its default. This field describes smart shot splitting; its presence does not prove that every output must contain multiple shots. Neither omitting it nor choosing an entry point without it guarantees a single shot. Describe a continuous-shot prompt as the requested intent, not a guaranteed result; do not recommend another entry point as a guarantee without an explicit live capability. Do not infer an output guarantee or switch models solely from this field.
 
 ### Binding example
@@ -53,7 +53,11 @@ Apply only when using actual/required reference inputs or Elements. Read [asset 
 - Check `maxItems` and `combinedItemCap` when declared. For `combinedItemCaps[]`, evaluate `whenAnyInputPrefixes` and `whenNoneInputPrefixes` against actual inputs, and satisfy every applicable cap. Count actual items, not the highest numbered slot; count Elements as specified. Library storage capacity is separate from the number of references allowed in one generation.
 - Preserve the motion-control requirement for a subject image and exactly one supported motion source. Do not use a preview URL in place of a motion ID.
 
-## Sound and audio
+## Audio generation and editing
+
+Use the [audio workflow](../../kling-ai-generate-audio/SKILL.md) for fast/pro output, eligible professional source works, consecutive voice slots and serial downloads. For an edit, refresh the completed work and use its current `workRef` as the `source_work` argument. Bind selected voice IDs only to slots whose `allowedInputTypes` include `VOICE_ID`.
+
+## Sound in video
 
 For required silence, select a pair with declared settings that turn off all
 applicable sound sources or an explicit silent-output guarantee. Missing audio

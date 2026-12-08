@@ -19,6 +19,8 @@ const requiredSkillFiles = [
   "skills/kling-ai/references/prompt-examples.md",
   "skills/kling-ai/references/tool-workflows.md",
   "skills/kling-ai/references/troubleshooting.md",
+  "skills/kling-ai-generate-audio/SKILL.md",
+  "skills/kling-ai-generate-audio/references/audio-prompting-and-modes.md",
   "skills/kling-ai-generate-image/SKILL.md",
   "skills/kling-ai-generate-image/references/prompt-construction.md",
   "skills/kling-ai-generate-image/references/scene-patterns.md",
@@ -112,6 +114,7 @@ for (const phrase of [
   "/kling-region",
   "kling-ai-generate-image",
   "kling-ai-generate-video",
+  "kling-ai-generate-audio",
   "until terminal",
   "For an explicit status request",
   "Never lower a higher live default",
@@ -139,6 +142,12 @@ for (const capability of [
   "text_to_video",
   "image_to_video",
   "motion_control",
+  "text_to_audio",
+  "audio_edit",
+  "voice_list",
+  "voice_create",
+  "voice_update",
+  "voice_delete",
   "query_tasks",
   "file_upload",
   "motion_library_list",
@@ -162,7 +171,8 @@ if (!videoSkill.includes("`1080p` for normal delivery")
   || !videoSkill.includes("`720p` for drafts")) {
   throw new Error("Pi video Skill must preserve the Pi quality baseline");
 }
-for (const entry of [skill, imageSkill, videoSkill]) {
+const audioSkill = readFileSync(resolve(root, "skills/kling-ai-generate-audio/SKILL.md"), "utf8");
+for (const entry of [skill, imageSkill, videoSkill, audioSkill]) {
   if (!entry.includes("references/workflow-routing.md")) {
     throw new Error("Every creative entry point must use the workflow router");
   }
@@ -172,6 +182,9 @@ for (const outputField of [
   "generationId",
   "creditsConsumed",
   "works[]",
+  "audioDownload",
+  "workRef",
+  "canEdit",
   "urlWithoutWatermark",
   "ticket",
   "uploadUrl",

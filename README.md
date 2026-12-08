@@ -2,7 +2,7 @@
 
 [简体中文 · 国内区使用指南](https://github.com/klingai-dev/pi-plugin/blob/main/README.zh-CN.md)
 
-Create images and videos, use reference media and reusable Elements, and track
+Create images, videos, and audio, use reference media and reusable Elements, and track
 your Kling AI tasks from [Pi](https://pi.dev). One Pi package supports both
 Global and China accounts. It includes the remote MCP connection and Agent
 Skills, and uses browser OAuth with your Kling account.
@@ -69,7 +69,7 @@ The connection is working when Pi returns your account and credit balance.
 For a new prompt, storyboard, or generation request, Pi checks the active
 region's workflow catalog. It loads a matching workflow and reuses it when you
 continue the same task. If the catalog is absent or has no match, Pi uses its
-bundled image or video Skill. You can also ask Pi to use your prompt verbatim
+bundled image, video, or audio Skill. You can also ask Pi to use your prompt verbatim
 and skip creative processing. Asking for a plan alone ends with the plan.
 
 Ask for Kling Image 4.0 Series Mode for a sequence of related images, or
@@ -87,6 +87,15 @@ Use Kling AI to create a cinematic 16:9 image of a futuristic city at blue hour.
 ```text
 Use Kling AI to create a cinematic 5-second, 16:9, 1080p video of a paper spaceship flying through a rainy neon city. Show me the final settings and wait for my confirmation before submitting. After submission, keep checking the same task until the result is displayed.
 ```
+
+### Create audio or edit an existing track
+
+Ask for a voiceover, dialogue, ambience, sound effects, or music. For example,
+“Write a two-voice café dialogue with a door chime. Show me the script and
+voice choices before generating.” Pi checks the active account for Kling Audio
+1.0. Fast mode delivers a full mix. Professional mode supports follow-up edits
+and a four-track ZIP with the mix, voices, effects, and music. To edit or
+download an existing work, give Pi its task number and request MP3 or WAV.
 
 ### Generate from an image
 

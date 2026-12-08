@@ -8,8 +8,8 @@ remote, and bypass routes; they do not reactivate local creative preferences.
 
 1. Use the plugin's single `kling-ai` connection selected by `/kling-region` and follow [capability discovery](capability-discovery.md), including all tool-list pages and relevant new entry points.
 2. Create or reuse the objective's UUIDv7 `taskTraceId`, reuse the successful `who_am_i` response for this preparation, and apply [model parameters](model-parameters.md) to the selected tool/model pair. Video selection follows [video routing](../../kling-ai-generate-video/references/model-routing.md), including `omni_ref_video` when available. Refresh capability data when invalidated, not just because another reference was loaded.
-3. For Elements, motion-library selections, or local media, follow [asset workflows](asset-workflows.md). A library operation does not authorize generation. Do not silently fall back to text-only generation if a required reference is unavailable.
-4. Show the final mode, model, prompt summary, resolution, duration when applicable, aspect ratio, output count, and reference roles. Include live-required billing disclosures, including per-second billing and input video duration when applicable. Describe shot controls only as declared by the model, without inferring the actual number of cuts. Obtain explicit approval under the core Skill's billing rule.
+3. For Elements, personal or official voices, motion-library selections, or local media, follow [asset workflows](asset-workflows.md). A library operation does not authorize generation. Do not silently fall back to text-only generation if a required reference is unavailable.
+4. Show the final mode, model, prompt summary, output count, and applicable settings such as resolution, duration, aspect ratio, reference roles, source work, and voice bindings. Include live-required billing disclosures, including per-second billing and input video duration when applicable. Describe shot controls only as declared by the model, without inferring the actual number of cuts. Obtain explicit approval under the core Skill's billing rule.
 5. Validate the request against the [MCP contract](mcp-contract.md), including the top-level `model` and all required arguments and media slots.
 6. Immediately before submitting, call `query_membership_and_credits` on the same connection. Pause if the balance is unavailable, nonpositive, or explicitly insufficient, including when the live estimate for these settings exceeds the balance. Keep the prepared request even if the upload already succeeded. A positive balance alone does not confirm affordability when the cost is unknown. Never submit to probe the balance.
 7. Call the selected generation tool once using its live schema. Preserve `generationId` and follow the core Skill's [generation and results](../SKILL.md#generation-and-results). Keep at most one active generation for the same objective. For dependent steps, wait for terminal success and a usable source result before continuing.
@@ -31,11 +31,13 @@ selection or loaded remote content is missing.
 - Credits: call `query_membership_and_credits` once.
 - Task status: call `query_tasks` once with a known `generationId`; do not start long-running polling for a direct status request.
 - Model capabilities: call `who_am_i` without creating a task.
+- Voice library: use `voice_list` for personal and official voice IDs. For MP3/WAV or stem downloads, query the existing task and follow the [audio download flow](../../kling-ai-generate-audio/references/audio-prompting-and-modes.md#on-demand-downloads-and-concurrency-rule).
 - Motion library: call `motion_library_list`; do not call `motion_control` merely to browse.
 - Subject library: use `element_list` and `element_get` to resolve real subjects and resource types.
 
 ## State changes
 
+- Create, rename, or delete a personal voice as requested under the [voice library rules](asset-workflows.md#voice-library-and-personal-voices).
 - Create or update an Element only as requested, following the complete-resource rules in [asset workflows](asset-workflows.md).
 - Delete an Element only when the user explicitly identifies the deletion target. A cover replacement that requires delete-and-recreate needs explicit authorization for the ID change.
 - Call `logout` or switch accounts only when explicitly requested. Reauthorize through the client's native MCP OAuth flow and stop other Kling calls until authorization completes.
