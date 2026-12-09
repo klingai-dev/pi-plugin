@@ -42,7 +42,7 @@ On the local route, read [scene patterns](references/scene-patterns.md) for prod
 
 ## Quality defaults
 
-- Prefer `1080p` for normal delivery and supported `4k` for commercial, large-screen, or post-production work. Use `720p` for drafts, speed, credit savings, or model limitations. Never lower a higher live default.
+- Prefer `1080p` for normal delivery and live-declared `4k` (only when `who_am_i` declares it) for commercial, large-screen, or post-production work. Use `720p` for drafts, speed, credit savings, or model limitations. Never lower a higher live default, and if the user requests an unsupported resolution (such as `4K` or `8K`), explain the live limit and ask before changing resolution (never silently downgrade).
 - Use about 5 seconds for one action or shot, about 10 seconds for dialogue, a complete product action, or two connected beats, and longer only when supported and narratively necessary.
 - Honor the user's explicit duration, ratio, resolution and count before applying defaults. For text-to-video with no requested ratio, infer it from the destination. For image-to-video with no requested ratio, preserve the first-frame composition unless the tool requires a ratio. An explicitly requested ratio must be passed when supported, even with a first frame.
 - Use one primary camera movement in a five-second shot. Use multiple shots only when location, time, scale, or information state changes.

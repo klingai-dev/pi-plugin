@@ -17,12 +17,12 @@ Both variants support text-to-video. Use the current account's live model declar
 
 | Model | Image-to-video frame roles | Omni reference inputs | Output |
 | --- | --- | --- | --- |
-| Kling 4.0 | First, last, and intermediate keyframes | Images, videos, audio, and Elements | 3–30 seconds at 720p, with 1080p and 4K for eligible accounts |
-| Kling 4.0 Flash | Single first frame | Images, videos, and Elements | 3–20 seconds at 720p |
+| Kling 4.0 | First, last, and intermediate keyframes | Images, videos, audio, and Elements | Duration and resolution per live `who_am_i` (for example 3–30 seconds at `720p` or `1080p`, or higher resolutions only when declared for this account) |
+| Kling 4.0 Flash | Single first frame | Images, videos, and Elements | Duration and resolution per live `who_am_i` (currently 3–20 seconds at `720p`) |
 
-The China MCP declares HDR output for `kling-video-v4_0` on `text_to_video`, `image_to_video`, and `omni_ref_video` at 1080p or 4K, subject to live account access. Kling 4.0 Flash currently offers 720p only. Apply the [HDR request rules](../../kling-ai/references/model-parameters.md#hdr-video-output) after selecting a compatible pair.
+HDR output for `kling-video-v4_0` on `text_to_video`, `image_to_video`, and `omni_ref_video` is governed by live `who_am_i` declarations (such as `1080p` or another live-declared HDR resolution—do not assume `4K` is supported). Kling 4.0 Flash currently offers `720p` only. Apply the [HDR request rules](../../kling-ai/references/model-parameters.md#hdr-video-output) after selecting a compatible pair; if the user requests an unsupported resolution such as `4K`, explain the limit and ask before changing resolution.
 
-Both omni-reference variants support smart shot splitting, synchronized sound generation, and retention of source-video audio. Choose at most one of the two sound output options. A separate audio reference requires the selected model to declare an audio input slot. For `omni_ref_video`, bind a supported media URL or a `VOICE_ID` from the [voice library](../../kling-ai/references/asset-workflows.md#using-voices-in-generation) according to that slot’s `allowedInputTypes`. Both types count toward the same audio and combined reference limits.
+Both omni-reference variants support smart shot splitting, synchronized sound generation, and retention of source-video audio. Choose at most one of the two sound output options. A separate audio reference requires the selected model to declare an audio input slot. For `omni_ref_video`, check live `tools/list` and `who_am_i` before binding a `VOICE_ID` from the [voice library](../../kling-ai/references/asset-workflows.md#using-voices-in-generation) according to that slot’s `allowedInputTypes` (if `voice_*` or `VOICE_ID` is unavailable or refused due to gradual rollout/allowlist, explain that the feature is rolling out gradually and not yet enabled for this account, then stop). Both types count toward the same audio and combined reference limits.
 
 ## Intent and inputs
 

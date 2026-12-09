@@ -73,7 +73,7 @@ bundled image, video, or audio Skill. You can also ask Pi to use your prompt ver
 and skip creative processing. Asking for a plan alone ends with the plan.
 
 Ask for Kling Image 4.0 Series Mode for a sequence of related images, or
-HDR video at 1080p or 4K. Pi checks whether your account supports the
+HDR video at 1080p or another live-declared HDR resolution. Pi checks whether your account supports the
 requested combination before submitting.
 
 ### Generate an image

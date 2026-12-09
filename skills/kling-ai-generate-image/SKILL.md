@@ -1,6 +1,6 @@
 ---
 name: kling-ai-generate-image
-description: Write or refine Kling AI image prompts, including prompt-only requests, or generate and edit images through the Kling AI MCP. Use for Kling Image 4.0 / 可灵图片 4.0, 8K images, continuous image series, posters, product photography, portraits, covers, advertising stills, visual concepts, and controlled variants.
+description: Write or refine Kling AI image prompts, including prompt-only requests, or generate and edit images through the Kling AI MCP. Use for Kling Image 4.0 / 可灵图片 4.0, high-resolution images, continuous image series, posters, product photography, portraits, covers, advertising stills, visual concepts, and controlled variants.
 ---
 
 # Kling AI image generation
@@ -37,7 +37,7 @@ For a request to continue after a top-up, start with [resuming a paused generati
 
 - For a named model such as Kling Image 4.0 / 可灵图片 4.0, match the live name or declared alias and pass the exact returned model ID. If the requested model or an explicitly requested `defaultModel` is unavailable or incompatible, report the limitation before submission.
 - When the user leaves the model open, prefer Kling Image 4.0 for image generation and editing whenever the current account returns a compatible tool/model pair. If it is unavailable or incompatible, prefer a compatible live `defaultModel`, then another compatible live model.
-- The [Kling Image 4.0 guide](https://kling.ai/quickstart/kling-image-4-user-guide) documents native 8K and up to 10 related images from one prompt in Series Mode. For a series, verify that the same live tool/model supports series mode, the requested count and resolution together, and any required references. Set the declared series, count, and resolution controls. Multiple outputs alone do not establish series support. If the requested combination is unavailable, explain the specific limitation and preserve the request for review.
+- The [Kling Image 4.0 guide](https://kling.ai/quickstart/kling-image-4-user-guide) documents Series Mode (up to 10 related images from one prompt). Do not assume `8K` or any specific resolution is supported—defer to live `who_am_i` declarations for the selected tool/model. For a series, verify that the same live tool/model supports series mode, the requested count and resolution together, and any required references. Set the declared series, count, and resolution controls. Multiple outputs alone do not establish series support. If the requested resolution (such as `8K` or `4K`) or combination is unavailable, explain the specific limitation and ask before changing resolution—never silently downgrade.
 - Element support follows the selected model's declared resource types and binding argument, not the entry point name.
 - Image-to-image may use one or more images with explicit roles. State the purpose of every image when multiple references are present.
 - Before using an Element subject, follow the core asset workflow, call `element_get`, and choose a model that explicitly supports the resource type and binding argument. Check individual and combined reference caps, and bind the exact ID with the model's declared prompt and structured syntax.
@@ -46,7 +46,7 @@ For a request to continue after a top-up, start with [resuming a paused generati
 
 ## Quality defaults
 
-- Prefer live-supported `2k` for normal delivery, `4k` for commercial work, advertising, fine materials, or crop-heavy post-production, and `1k` only for drafts, speed, or credit savings. Never lower a higher live default.
+- Prefer live-supported `2k` for normal delivery, live-supported `4k` for commercial work, advertising, fine materials, or crop-heavy post-production, and `1k` only for drafts, speed, or credit savings. Never lower a higher live default, and never assume `8K` or `4k` is supported without checking `who_am_i`. If the user requests an unsupported resolution (such as `8K` or `4K`), explain the live limit and ask before changing resolution.
 - For models with a `quality` argument, choose the live middle tier for normal delivery, the high tier for commercial work, and the low tier for drafts.
 - Infer ratio from destination: `1:1` for square social or product media, `4:5` for portrait feeds, `9:16` for stories or vertical covers, and `16:9` for banners or thumbnails.
 - Generate one image unless the user requests more.

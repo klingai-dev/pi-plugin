@@ -62,8 +62,8 @@ Report the returned status, known task number, and effective submitted settings 
 Apply only on the local creative route, when the user has not specified another choice and the live model supports it. Remote and bypass routes use their selected settings, subject to the same live execution checks:
 
 - For audio, follow the dedicated Skill’s fast and professional modes. For images and videos, prefer full-quality models. Use Turbo, fast, or low-cost modes when the user prioritizes drafts, speed, or credit savings.
-- Images: prefer `2k` for normal delivery and `4k` for commercial or crop-heavy work; use `1k` for drafts or speed. Never lower a higher live default.
-- Videos: prefer `1080p` for normal delivery and supported `4k` for commercial or post-production work; use `720p` for drafts, cost, speed, or model limitations.
+- Images: prefer live-supported `2k` for normal delivery and live-supported `4k` for commercial or crop-heavy work; use `1k` for drafts or speed. Never lower a higher live default, and never assume `8K` or `4k` is supported without checking `who_am_i`. If the user requests an unsupported resolution (such as `8K` or `4K`), explain the limit and ask before changing resolution.
+- Videos: prefer `1080p` for normal delivery and live-declared `4k` (only when `who_am_i` declares it) for commercial or post-production work; use `720p` for drafts, cost, speed, or model limitations. If the user requests an unsupported resolution (such as `4K` or `8K`), explain the limit and ask before changing resolution (never silently downgrade).
 - Generate one result unless more are requested. For videos, use about 5 seconds for one action, about 10 seconds for two connected beats, and longer only when supported and needed. Motion-control duration comes from the selected source and live constraints.
 - For images and videos, when the user did not specify a ratio, infer it from the destination, or preserve the first frame for image-to-video unless the tool requires one. When the user did specify a ratio, pass that supported value even with a first frame.
 

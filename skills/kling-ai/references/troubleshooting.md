@@ -43,6 +43,10 @@ If the user says a requested model is enabled but it is absent, follow [capabili
 
 If the mismatch remains, report that the current connection did not return the requested model and the cause needs investigation. Do not label it an account-permission failure without evidence, change accounts/endpoints, probe guessed model names through generation, or silently fall back to an older model. Keep diagnostics sanitized; omit credentials, private account fields, and signed URLs.
 
+## Gradual rollout or allowlist refusal (Audio 1.0 / Voice library)
+
+Audio generation (`text_to_audio`), audio editing (`audio_edit`), voice library tools (`voice_*`), and `VOICE_ID` binding are rolling out gradually. Always check live `tools/list` and `who_am_i` before invoking them or uploading local files for `voice_create`. If the needed tool is absent from `tools/list`, `who_am_i` returns no models for it, or the server returns a rollout, allowlist, or permission refusal, explain that the feature is rolling out gradually and is not yet enabled for this account, then stop. Do not re-login, switch region or channel, retry, or call `feedback`.
+
 ## Element or motion cannot be used
 
 - Resolve ambiguous names before selecting an ID. Use `element_get` to inspect the resource type and access before reuse or updates.

@@ -10,9 +10,9 @@ Read this before choosing a model for generation or a model recommendation. Stat
 4. If a requested model is missing from the filtered response, check the remaining discovered generation tools before concluding it was not returned. A model available only for another output type is not a candidate for this request. Explain that mismatch without claiming an account permission failure or changing the requested media type.
 5. Fix one tool/model pair, then read [model parameters](model-parameters.md). Never move a model or its arguments to a different tool.
 
-## Audio candidates
+## Audio candidates and rollout gating
 
-Check whether the active connection exposes `text_to_audio` for a new audio work or `audio_edit` for an edit. Describe that tool through Pi's `mcp({describe: "<listed tool>"})` proxy. Query `who_am_i` for compatible models on that tool, then check mode, count, prompt limits and the allowed input types for any requested voices. Prompt-only and existing-work downloads do not need model discovery.
+Check live `tools/list` and `who_am_i` **before** calling `text_to_audio`, `audio_edit`, `voice_*`, uploading local files for `voice_create`, or binding `VOICE_ID` in `omni_ref_video`. Describe the listed audio tool through Pi's `mcp({describe: "<listed tool>"})` proxy, then query `who_am_i` for compatible models on that tool and verify mode, count, prompt limits, and `allowedInputTypes` (`VOICE_ID`) for any requested voices. If the required tool is absent from `tools/list`, `who_am_i` returns no models for it, or the server returns a rollout, allowlist, or permission refusal, explain that the feature is rolling out gradually and is not yet enabled for this account, then stop — do not re-login, switch region or channel, retry, or call `feedback`. Prompt-only work and existing-work downloads do not need model discovery.
 
 ## Video candidates
 

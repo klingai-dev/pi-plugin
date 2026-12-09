@@ -30,20 +30,22 @@ Use this reference for library operations and media preparation. The live `tools
 
 ## Voice library and personal voices
 
+- **Gradual rollout gating:** Before calling `voice_list`, `voice_create`, `voice_update`, `voice_delete`, or uploading a local media file for `voice_create`, verify that the required `voice_*` tool is present in live `tools/list` (and check `who_am_i` when preparing voice-bound generation). If the tool is absent, `who_am_i` returns no compatible models, or the server returns a rollout/allowlist/permission refusal, explain that the feature is rolling out gradually and is not yet enabled for this account, then stop (do not upload files, re-login, switch region/channel, retry, or call `feedback`).
 - To browse available voices, call `voice_list` (with optional `type` when filtering only the official catalog). Show `userVoices[]` (personal saved voices) and `ttsVoices[]` (official voices), including `id`, `name`, `audioUrl` when helpful, and `favored`. Let a host-rendered `ui://kling/audio-library.html` App assist browsing and selection when mounted. Official `emotions` are TTS catalog metadata, not Audio 1.0 generation arguments.
-- To create a reusable personal voice, require an explicit user request and clear single-speaker audio or video. Upload local files through `file_upload` first, then call `voice_create` with `url` and optional `name`. Follow live preflight constraints from `tools/list` (such as Global name length ≤ 30 UTF-16 code units, source size ≤ 57,671,680 bytes / 55 MiB, and duration 4,900–30,100 ms inclusive). Do not create a personal voice silently during ordinary video or audio generation.
+- To create a reusable personal voice, require an explicit user request and clear single-speaker audio or video. Confirm `voice_create` is present in live `tools/list` before uploading local files through `file_upload`, then call `voice_create` with `url` and optional `name`. Follow live preflight constraints from `tools/list` (such as Global name length ≤ 30 UTF-16 code units, source size ≤ 57,671,680 bytes / 55 MiB, and duration 4,900–30,100 ms inclusive). Do not create a personal voice silently during ordinary video or audio generation.
 - To rename a personal voice, call `voice_update` with `id` (from `voice_create` or `voice_list.userVoices`) and a non-empty `name` within the live length limit.
 - To delete a personal voice, obtain explicit user confirmation identifying the target personal voice, then call `voice_delete(id)`. Official voices in `ttsVoices` are read-only and cannot be renamed or deleted.
 
 ## Using voices in generation
 
-1. Resolve the exact `id` from `voice_create` or `voice_list` (`userVoices` or `ttsVoices`). If a voice name is ambiguous, present candidates and ask the user to choose; never guess a `voiceId`.
-2. Verify in `who_am_i` that the target model's input slot includes `"VOICE_ID"` in `allowedInputTypes`, then pass `{name: "<slot>", inputType: "VOICE_ID", voiceId: "<id>"}` (omitting `url`).
-3. Slot numbering and prompt tags depend on the tool:
+1. Check live `tools/list` and `who_am_i` first to confirm voice tools and `VOICE_ID` support on the target model. If unavailable or refused due to rollout/allowlist/permission, explain that the feature is rolling out gradually and is not yet enabled for this account, then stop (no re-login, no switching region/channel, no retry, no `feedback`).
+2. Resolve the exact `id` from `voice_create` or `voice_list` (`userVoices` or `ttsVoices`). If a voice name is ambiguous, present candidates and ask the user to choose; never guess a `voiceId`.
+3. Verify in `who_am_i` that the target model's input slot includes `"VOICE_ID"` in `allowedInputTypes`, then pass `{name: "<slot>", inputType: "VOICE_ID", voiceId: "<id>"}` (omitting `url`).
+4. Slot numbering and prompt tags depend on the tool:
    - `text_to_audio`: fill consecutive slots `audio_1`..`audio_3` (`mode=fast`) or `audio_1`..`audio_10` (`mode=pro`) and reference them as `<<<audio_1>>>`, `<<<audio_2>>>`, ... in `prompt`.
    - `audio_edit`: pass the eligible (`canEdit=true`) completed audio work's latest `workRef` as `source_work` in `arguments[]` (occupying `audio_1`, referenced as `<<<audio_1>>>` when needed), and fill newly added voices in consecutive slots `voice_2`..`voice_11`, referenced as `<<<voice_2>>>`..`<<<voice_11>>>`.
-   - `omni_ref_video`: when the selected model (such as `kling-video-v4_0`) declares `allowedInputTypes: ["URL", "VOICE_ID"]` on `audio_1`..`audio_3`, each audio slot may take either `{inputType: "URL", url}` or `{inputType: "VOICE_ID", voiceId}`. Both count together toward the model's audio slot limit and combined reference cap.
-4. Continue with the [audio Skill](../../kling-ai-generate-audio/SKILL.md) or [video Skill](../../kling-ai-generate-video/SKILL.md) under the core Skill's confirmation, balance-check, and single-submission rules.
+   - `omni_ref_video`: when live `who_am_i` for the selected model (such as `kling-video-v4_0`) declares `allowedInputTypes: ["URL", "VOICE_ID"]` on `audio_1`..`audio_3`, each audio slot may take either `{inputType: "URL", url}` or `{inputType: "VOICE_ID", voiceId}`. Both count together toward the model's audio slot limit and combined reference cap.
+5. Continue with the [audio Skill](../../kling-ai-generate-audio/SKILL.md) or [video Skill](../../kling-ai-generate-video/SKILL.md) under the core Skill's confirmation, balance-check, and single-submission rules.
 
 ## Local media uploads
 
