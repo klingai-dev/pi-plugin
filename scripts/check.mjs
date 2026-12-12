@@ -117,7 +117,8 @@ for (const phrase of [
   "kling-ai-generate-audio",
   "until terminal",
   "For an explicit status request",
-  "Never lower a higher live default",
+  "`2k` for normal delivery",
+  "`1080p` for normal delivery",
 ]) {
   if (!skill.includes(phrase)) throw new Error(`Pi Skill is missing: ${phrase}`);
 }
@@ -128,6 +129,9 @@ for (const phrase of ["only source of truth for the active region", "Never copy,
 const skillCorpus = requiredSkillFiles
   .map((path) => readFileSync(resolve(root, path), "utf8"))
   .join("\n");
+if (/never lower a higher live default/i.test(skillCorpus)) {
+  throw new Error("A higher model default must not override the normal output resolution");
+}
 for (const forbidden of ["WorkBuddy", "Plugin-WorkBuddy", "kling-ai-plugin/references"]) {
   if (skillCorpus.includes(forbidden)) throw new Error(`Pi Skills contain a WorkBuddy-specific identifier: ${forbidden}`);
 }
@@ -161,13 +165,14 @@ for (const capability of [
 }
 const imageSkill = readFileSync(resolve(root, "skills/kling-ai-generate-image/SKILL.md"), "utf8");
 if (!imageSkill.includes("`2k` for normal delivery")
+  || !imageSkill.includes("`4k` or `8k` only when the user explicitly requests or approves")
   || !imageSkill.includes("Kling Image 4.0")
   || !imageSkill.includes("Series Mode")) {
   throw new Error("Pi image Skill must preserve the Pi quality baseline");
 }
 const videoSkill = readFileSync(resolve(root, "skills/kling-ai-generate-video/SKILL.md"), "utf8");
 if (!videoSkill.includes("`1080p` for normal delivery")
-  || !videoSkill.includes("commercial, large-screen, or post-production work")
+  || !videoSkill.includes("`4k` only when the user explicitly requests or approves")
   || !videoSkill.includes("`720p` for drafts")) {
   throw new Error("Pi video Skill must preserve the Pi quality baseline");
 }

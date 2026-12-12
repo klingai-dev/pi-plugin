@@ -20,6 +20,11 @@ Use the relevant items below when writing a new prompt or filling a gap. Describ
 7. Continuity anchors such as identity, wardrobe, product structure, logo, architecture, and screen direction.
 8. Necessary constraints such as no extra subjects, deformation, text, or watermark.
 
+## On-screen text
+
+- Keep finished prompts verbatim. For new prompts omit unrequested captions. Render a requested short title (up to 6 Chinese characters or 3 words) once in the model when supported, with no local duplicate.
+- For exact dialogue subtitles, put speech in audio instructions and use `no burned-in subtitles, clean frame` for the picture. Burn one track only after inspecting frames for existing subtitles. Keep an accurate existing track. If inspection or editing is unavailable, offer a separate subtitle file.
+
 ## Camera choices
 
 - Locked-off: observation, product detail, or graphic composition.
@@ -41,7 +46,7 @@ For a continuous hand-object interaction, frame the entire action path so the pa
 - 10 seconds: one action with setup and result, or two simple connected beats.
 - 15 seconds or longer: plan a compact multi-beat sequence only when the live model supports it.
 
-For multiple shots, give each shot a duration, framing, one narrative task, subject action, camera movement, and continuity anchor. Shot durations must sum to the total duration. The full plan is still one generation submission.
+For multiple shots, give each shot a duration, framing, one narrative task, subject action, camera movement, and continuity anchor. Shot durations must sum to the total duration. Keep compatible shots in one generation. If the plan exceeds model limits, propose a split and obtain approval for additional submissions.
 
 When a continuous hand-object interaction spans a cut, explicitly repeat the same hand grip, object position and support contact at the outgoing shot's end and the incoming shot's start. Use a brief stable beat only when it fits the requested pacing; continue the action without replaying steps or adding a long pause.
 
