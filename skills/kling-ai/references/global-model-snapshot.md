@@ -1,6 +1,6 @@
 # Global MCP current model parameter snapshot
 
-Audit date: 2026-08-19. Source: live `who_am_i.availableModels` from `https://kling.ai/mcp/plugin`.
+Audit date: 2026-08-19 (with 2026-12-14 Kling 4.5 Preview, `draft_to_final_video`, and V4 omni-reference addendum). Source: live `who_am_i.availableModels` from `https://kling.ai/mcp/plugin`.
 
 This is a complete verification snapshot, not a permanent source of truth. Call `who_am_i` again before submission and use current values when models, defaults, allowed values, required fields, or inputs change. Every `arguments[].value` is sent as a string, including booleans and JSON arrays.
 
@@ -37,7 +37,15 @@ The tool-level description forbids Elements for `text_to_image`. Never pass `ele
 
 For `kling-image-v2_1`, each `subject_image_N` description requires a same-URL `raw_subject_image_N`, and subject/scene/style must total at least two distinct references. The current inputs array omits raw fields; do not guess a submission until the schema conflict is fixed.
 
-## `text_to_video`
+## December 2026 addendum: Kling 4.5 Preview, `draft_to_final_video`, and Kling 4.0 Omni
+
+- **Account-tier visibility & availability (`kling-video-v4_5_preview` & `draft_to_final_video`):** visibility and availability are strictly governed by live `who_am_i` (and `tools/list`) plus account membership (`query_membership_and_credits`). For some accounts `kling-video-v4_5_preview` or `draft_to_final_video` **may not appear in `who_am_i` at all (invisible)**, while for other non-member accounts it **may appear in `who_am_i` (visible) yet require an active Kling membership** (non-member calls are rejected before billing with `"This feature is not available for the current account tier."` / `AUTH.MembershipNeed`). Never assume `kling-video-v4_5_preview` is present without checking live `who_am_i`, never submit a model ID omitted from `who_am_i`, and always verify active membership via `query_membership_and_credits` before selecting or submitting 4.5 Preview or `draft_to_final_video`.
+- **`text_to_video` — `kling-video-v4_5_preview`:** required `prompt` (`maxPromptTokens=16000`); `duration=30` for active members (`3–45`, 1s steps; fallback `10` if profile cannot be resolved); `resolution=1080p` for active members (`1080p/480p`; fallback `480p` if profile cannot be resolved); `aspect_ratio=auto` (`auto/21:9/16:9/4:3/1:1/3:4/9:16`); `imageCount=1` (`1–4`; `> 1` requires VIP); no inputs, no Elements.
+- **`image_to_video` — `kling-video-v4_5_preview`:** `prompt` up to `maxPromptTokens=16000` (explicit empty string `""` allowed with `first_image`); `duration=30` for active members (`3–45`, 1s steps; fallback `10` if profile cannot be resolved); `resolution=1080p` for active members (`1080p/480p`; fallback `480p` if profile cannot be resolved); `aspect_ratio=auto` (`auto/21:9/16:9/4:3/1:1/3:4/9:16`); `imageCount=1` (`1–4`; `> 1` requires VIP); **required `first_image`**, optional `tail_image` (**tail-frame-only `tail_image` without `first_image` is NOT supported**; no intermediate `keyframe_*`, no reference audio/video, no Elements).
+- **`draft_to_final_video` — `kling-video-v4_5_preview`:** required `source_work` (`<latest workRef>` from a completed, non-expired `480p` draft with `canUpscaleFinal=true` in `query_tasks`); omit `prompt` and `inputs` (restored server-side); active membership required. `query_tasks` returns `sampleInfo` (`isSample`, `ttlDays`, `expireTime`, `isExpired`, `expireTip`), `canUpscaleFinal`, and `workRef` on `480p` drafts.
+- **`omni_ref_video` — `kling-video-v4_0` & `kling-video-v4_0_flash`:** multimodal reference generation (multiple images, reference video, reference audio / `VOICE_ID` on 4.0, Elements) and **video modification/editing** (there is no `video_edit` tool; pass `works[].url`, never `workRef`, in `video_1` with `inputType: "URL"` on `kling-video-v4_0`). Video inputs require `shortEdgePx >= 700` and `3–30s` duration (`480p` drafts must be upgraded to `1080p` via `draft_to_final_video` first; `1080p` videos `<= 30s` can be modified; `1080p` videos `> 30s` cannot be modified).
+
+## `text_to_video` (August 2026 baseline)
 
 - `kling-video-v2_6`: required `prompt`; `duration=5` (`5/10`); `aspect_ratio=16:9` (`16:9/9:16/1:1`); `imageCount=1` (`1–4`); `resolution=1080p` (`720p/1080p`); `enable_audio=true`; no inputs.
 - `kling-video-o1`: required `prompt`; `duration=5` (`5/10`); `aspect_ratio=16:9`; `resolution=1080p`; `imageCount=1` (`1–4`); `elements` max 7; no inputs.

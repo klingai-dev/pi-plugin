@@ -26,6 +26,10 @@ Image-to-video:
 
 > Turn my attached image into a 5-second video. Keep the subject's identity, facial features, and clothing consistent; only let the camera slowly orbit from the left to the front. Use 720p.
 
+Kling 4.5 Preview 480p draft and 1080p upgrade (active members):
+
+> Use Kling 4.5 Preview to create a 30-second, 16:9, 480p draft video of a coastal steam train crossing a sea bridge at golden hour. Show me the final settings for confirmation first, and once I review the draft, help me upgrade it to 1080p final.
+
 Multi-shot VIDEO 3.0:
 
 > Create a 7-second, four-shot product video: a 1.5-second wide establishing shot, a 2-second push-in on the product, a 2-second side orbit, and a 1.5-second hold on the brand detail. Enable multi-shot mode and use natural transitions between shots.

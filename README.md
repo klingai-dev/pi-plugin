@@ -72,8 +72,8 @@ continue the same task. If the catalog is absent or has no match, Pi uses its
 bundled image, video, or audio Skill. You can also ask Pi to use your prompt verbatim
 and skip creative processing. Asking for a plan alone ends with the plan.
 
-Ask for Kling Image 4.0 Series Mode for a sequence of related images, or
-HDR video at 1080p or another live-declared HDR resolution. Pi checks whether your account supports the
+Ask for Kling Image 4.0 Series Mode for a sequence of related images, Kling 4.5 Preview (`1080p` and `30s` default when exposed in live `who_am_i` for active Kling members on pure text-to-video and first/first-and-last-frame image-to-video, up to 45 seconds, plus `480p` drafts upgradable to `1080p` final via `draft_to_final_video`), Kling 4.0 multimodal omni reference and video modification (up to 30 seconds at short edge >= 700px), or
+HDR video at 1080p or another live-declared HDR resolution. Pi checks whether your account tier and live capabilities support the
 requested combination before submitting.
 
 ### Generate an image
@@ -114,10 +114,9 @@ promptly, as the [official guide](https://kling.ai/app/mcp/guide) lists a
 24-hour validity period for result URLs.
 
 For a normal deliverable, the Skills prefer a supported `2k` image model and
-`1080p` video model. They use `4k` when supported for commercial,
-post-production, fine-material, or crop-heavy work, and reserve lower-quality
-settings for drafts or explicit speed/cost requests. The current `who_am_i`
-response remains authoritative for every model and enum.
+`1080p` video model (when the video model is unspecified, active Kling members whose live `who_am_i` includes Kling 4.5 Preview default to `1080p` and `30s` on pure text-to-video and first/first-and-last-frame image-to-video, while multimodal references, intermediate keyframes, video modification, and accounts without Kling 4.5 Preview access automatically use a compatible live model such as Kling 4.0 or 4.0 Flash). They use `4k` when explicitly requested and supported, and reserve lower-quality
+settings (`480p` drafts on Kling 4.5 Preview, `720p` on other video models) for drafts or explicit speed/cost requests. The current `who_am_i`
+response and `query_membership_and_credits` remain authoritative for every model, account tier, and enum.
 
 ## Region and account switching
 

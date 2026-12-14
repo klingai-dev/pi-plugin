@@ -42,9 +42,11 @@ For a continuous hand-object interaction, frame the entire action path so the pa
 
 ## Duration and multiple shots
 
-- 5 seconds: one action and one camera movement.
-- 10 seconds: one action with setup and result, or two simple connected beats.
-- 15 seconds or longer: plan a compact multi-beat sequence only when the live model supports it.
+- On `kling-video-v4_5_preview`, durations from `3` to `45` seconds (1s steps) are supported; when the user leaves duration unspecified, preserve the live `who_am_i` default (`30s` for active members, or `10s` profile-unresolved fallback) instead of applying the 5s/10s heuristic below.
+- On non-4.5 video models (such as `kling-video-v4_0` and older models):
+  - 5 seconds: one action and one camera movement.
+  - 10 seconds: one action with setup and result, or two simple connected beats.
+  - 15 seconds or longer: plan a compact multi-beat sequence only when the live model supports it.
 
 For multiple shots, give each shot a duration, framing, one narrative task, subject action, camera movement, and continuity anchor. Shot durations must sum to the total duration. Keep compatible shots in one generation. If the plan exceeds model limits, propose a split and obtain approval for additional submissions.
 
@@ -52,9 +54,9 @@ When a continuous hand-object interaction spans a cut, explicitly repeat the sam
 
 ## Reference media
 
-- A first frame locks the opening composition and motion starts from it.
-- For ordered keyframes, describe the motion between consecutive supplied states and settle into the final state. Add overshoot or a return movement only when requested.
-- A tail frame defines the target ending only when the live model supports it.
+- A first frame locks the opening composition and motion starts from it. On `kling-video-v4_5_preview` (`image_to_video`), `first_image` is always required (either `first_image` alone or `first_image` + `tail_image`; tail-frame-only without `first_image` is unsupported, and an explicit empty prompt `""` is allowed when `first_image` is supplied).
+- For ordered keyframes, describe the motion between consecutive supplied states and settle into the final state. Add overshoot or a return movement only when requested. (Intermediate `keyframe_*` slots require a model that declares them, such as `kling-video-v4_0`, not `kling-video-v4_5_preview`.)
+- A tail frame defines the target ending only when the live model supports it (accompanied by `first_image` on models that require `first_image`).
 - An identity reference locks face, apparent age, hair, wardrobe, proportions, and distinguishing traits.
 - A product reference locks dimensions, material, label, logo placement, and moving parts.
 - A motion-source video should preferably contain one shot, no occlusion, and one subject. Follow the live tool's exact duration and resolution limits.
