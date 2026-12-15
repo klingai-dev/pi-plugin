@@ -85,7 +85,7 @@ Use Kling AI to create a cinematic 16:9 image of a futuristic city at blue hour.
 ### Generate a video
 
 ```text
-Use Kling AI to create a cinematic 5-second, 16:9, 1080p video of a paper spaceship flying through a rainy neon city. Show me the final settings and wait for my confirmation before submitting. After submission, keep checking the same task until the result is displayed.
+Use Kling 4.5 Preview to create a cinematic 30-second, 16:9, 1080p video of a paper spaceship flying through a rainy neon city. Show me the final settings and wait for my confirmation before submitting (if my account is not an active member or does not expose Kling 4.5 Preview, offer the regional membership upgrade link or a Kling 4.0 / 4.0 Flash downgrade). After submission, keep checking the same task until the result is displayed.
 ```
 
 ### Create audio or edit an existing track
