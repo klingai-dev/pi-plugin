@@ -1,6 +1,6 @@
 {
   "name": "kling-ai-pi",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "type": "module",
   "description": "Create images, video, and audio in Pi with Kling AI, OAuth, MCP Apps, and China/Global regions",
   "license": "MIT",
