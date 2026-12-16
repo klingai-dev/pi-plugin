@@ -72,9 +72,8 @@ continue the same task. If the catalog is absent or has no match, Pi uses its
 bundled image, video, or audio Skill. You can also ask Pi to use your prompt verbatim
 and skip creative processing. Asking for a plan alone ends with the plan.
 
-Ask for Kling Image 4.0 Series Mode for a sequence of related images, Kling 4.5 Preview (`1080p` and `30s` default when exposed in live `who_am_i` for active Kling members on pure text-to-video and first/first-and-last-frame image-to-video, up to 45 seconds, plus `480p` drafts upgradable to `1080p` final via `draft_to_final_video`), Kling 4.0 multimodal omni reference and video modification (up to 30 seconds at short edge >= 700px), or
-HDR video at 1080p or another live-declared HDR resolution. Pi checks whether your account tier and live capabilities support the
-requested combination before submitting.
+Ask for Kling Image 4.0 Series Mode for a sequence of related images, Kling 4.5 Preview (defaulting to live `who_am_i` settings whenever `kling-video-v4_5_preview` is returned — `1080p` and `30s` for active Kling members, `480p` and `10s` for non-members — on pure text-to-video and first/first-and-last-frame image-to-video, up to 45 seconds, plus `480p` drafts upgradable by members to `1080p` final via `draft_to_final_video`), Kling 4.0 multimodal omni reference and video modification (up to 30 seconds at short edge >= 700px), or
+HDR video at 1080p or another live-declared HDR resolution. Pi checks live `who_am_i` capabilities before submitting.
 
 ### Generate an image
 
@@ -85,7 +84,7 @@ Use Kling AI to create a cinematic 16:9 image of a futuristic city at blue hour.
 ### Generate a video
 
 ```text
-Use Kling 4.5 Preview to create a cinematic 30-second, 16:9, 1080p video of a paper spaceship flying through a rainy neon city. Show me the final settings and wait for my confirmation before submitting (if my account is not an active member or does not expose Kling 4.5 Preview, offer the regional membership upgrade link or a Kling 4.0 / 4.0 Flash downgrade). After submission, keep checking the same task until the result is displayed.
+Use Kling 4.5 Preview to create a cinematic 30-second, 16:9, 1080p video of a paper spaceship flying through a rainy neon city. Show me the final settings and wait for my confirmation before submitting (if my account's live `who_am_i` does not support the requested model or member-only settings, offer the regional membership upgrade link or a live-supported alternative). After submission, keep checking the same task until the result is displayed.
 ```
 
 ### Create audio or edit an existing track
@@ -114,9 +113,9 @@ promptly, as the [official guide](https://kling.ai/app/mcp/guide) lists a
 24-hour validity period for result URLs.
 
 For a normal deliverable, the Skills prefer a supported `2k` image model and
-`1080p` video model (when the video model is unspecified, active Kling members whose live `who_am_i` includes Kling 4.5 Preview default to `1080p` and `30s` on pure text-to-video and first/first-and-last-frame image-to-video, while multimodal references, intermediate keyframes, video modification, and accounts without Kling 4.5 Preview access automatically use a compatible live model such as Kling 4.0 or 4.0 Flash). They use `4k` when explicitly requested and supported, and reserve lower-quality
-settings (`480p` drafts on Kling 4.5 Preview, `720p` on other video models) for drafts or explicit speed/cost requests. The current `who_am_i`
-response and `query_membership_and_credits` remain authoritative for every model, account tier, and enum.
+`<=1080p` video (respecting live `who_am_i` defaults: whenever live `who_am_i` includes Kling 4.5 Preview and the video model is unspecified, both members and non-members default to `kling-video-v4_5_preview` on pure text-to-video and first/first-and-last-frame image-to-video with live `who_am_i` defaults — `1080p` + `30s` for members, `480p` + `10s` for non-members — while multimodal references, intermediate keyframes, video modification, and accounts where `kling-video-v4_5_preview` is absent from live `who_am_i` automatically use a compatible live model such as Kling 4.0 or 4.0 Flash). They use `4k` only when explicitly requested and supported, and reserve lower-quality
+settings (`480p` drafts on Kling 4.5 Preview, `720p` on other video models) for drafts, explicit speed/cost requests, or live `who_am_i` defaults. The current `who_am_i`
+response remains authoritative for every model, default, and enum.
 
 ## Region and account switching
 

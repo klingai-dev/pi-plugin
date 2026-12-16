@@ -16,7 +16,7 @@
 - 使用可灵 AI 查看动作库，预览已保存的动作。等我选定后，用可用的动作控制模型将该动作应用到我提供的主体图片，生成视频。
 - 使用可灵 AI 将我提供的角色正面图和侧面图保存为第一个可复用主体，命名为“小白”，方便后续创作时保持角色一致。
 
-Kling 4.5 Preview (and 480p-to-1080p `draft_to_final_video` upgrades) is available to active Kling members only when exposed in live `who_am_i`. If the connected account is not an active member or live `who_am_i` does not expose it, do not silently swap models or submit—offer two options: (1) upgrade membership on the active region's official page (Global: `https://kling.ai/app/membership/membership-plan?r=26`, China: `https://klingai.com/app/membership/membership-plan?r=26`), or (2) confirm a downgrade to a compatible model in live `who_am_i` (such as Kling 4.0 or Kling 4.0 Flash).
+Model availability and defaults for Kling 4.5 Preview are determined strictly by live `who_am_i` (members default to `1080p` + `30s`; non-members default to `480p` + `10s`; `draft_to_final_video` requires an active Kling membership). Only when a requested model or setting is gated by the server (e.g., `kling-video-v4_5_preview` is omitted from live `who_am_i`, or a non-member explicitly requests `1080p`, `30s`/`31–45s`, or `draft_to_final_video` and receives `AUTH.MembershipNeed` / `"This feature is not available for the current account tier."`), do not silently swap models or submit—offer two options: (1) upgrade membership on the active region's official page (Global: `https://kling.ai/app/membership/membership-plan?r=26`, China: `https://klingai.com/app/membership/membership-plan?r=26`), or (2) confirm using the account's live-supported `kling-video-v4_5_preview` settings (such as `480p`/`10s`) or a compatible model in live `who_am_i` (such as Kling 4.0 or Kling 4.0 Flash).
 
 ## Natural-language requests
 

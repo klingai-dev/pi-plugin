@@ -42,7 +42,7 @@ For a continuous hand-object interaction, frame the entire action path so the pa
 
 ## Duration and multiple shots
 
-- On `kling-video-v4_5_preview`, durations from `3` to `45` seconds (1s steps) are supported; when the user leaves duration unspecified, preserve the live `who_am_i` default (`30s` for active members, or `10s` profile-unresolved fallback) instead of applying the 5s/10s heuristic below.
+- On `kling-video-v4_5_preview`, durations from `3` to `45` seconds (1s steps) are supported; when the user leaves duration unspecified, preserve the live `who_am_i` default (`30s` for active members, `10s` for non-members) instead of forcing `30s` onto non-members or overriding a member's `30s` default with the 5s/10s heuristic below.
 - On non-4.5 video models (such as `kling-video-v4_0` and older models):
   - 5 seconds: one action and one camera movement.
   - 10 seconds: one action with setup and result, or two simple connected beats.
