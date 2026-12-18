@@ -66,7 +66,7 @@ applicable sound sources or an explicit silent-output guarantee. Missing audio
 fields leave sound behavior unknown. Omitting an optional music prompt alone
 gives no guarantee of silence.
 
-- Distinguish newly generated sound, preserved source-video audio, silence, dialogue, and narration. Map them only to declared controls and values; a tool-level audio description does not establish support for every model.
+- Distinguish newly generated sound, preserved source-video audio, silence, dialogue, and narration. Follow live `who_am_i` (`description`, `arguments[]`) for audio/SFX behavior (including prompt-driven native audio when no separate audio toggle is declared), and map parameter fields only to declared controls and values; a tool-level audio description does not establish support for every model.
 - If the model makes `enable_audio` and `keepOriginalSound` mutually exclusive, never enable both. Only send either field if declared. Explain incompatible user requirements rather than hiding the conflict in the prompt.
 - Audio references use only declared audio slots, formats, duration limits, and reference syntax. Never pass audio through image/video slots or assume that accepting audio guarantees voice cloning or exact speech.
 - Preserve user-supplied dialogue verbatim, including speaker, language, tone, and order. Narration does not become on-screen dialogue, and dialogue does not automatically authorize subtitles or slogans.
