@@ -236,3 +236,9 @@ installing it by path.
 This package contains only the Pi extension, its Skills, regional remote MCP
 configuration, and release checks. It does not bundle a local MCP server or
 the repository's development-only `mcp-app/`.
+
+## Trademark & License Scope
+
+Kling, KLING AI, 可灵 and related marks are trademarks of KLING AI Pte Ltd and
+its affiliates. This license covers the plugin source in this repository only,
+not the Kling AI service or its generated content.

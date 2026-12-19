@@ -96,3 +96,9 @@ Pi 安装插件后会自动配置上表中的连接地址。其他 MCP 客户端
 - **登录后工具仍不可用**。先用 `/kling-region` 核对区域，再重新执行[登录步骤](#3-登录并连接)。远程终端可按 Pi 提示在本地浏览器授权，并将回调地址填入 Pi 的 OAuth 输入框。
 - **生成提交超时**。先查询已有任务。如果有 `generationId`，用它查询；如果只有 `taskTraceId`，先保留该编号，查明提交状态后再决定是否重试。
 - **启动时报 `process.cwd` 或 `uv_cwd`**。在终端执行 `cd ~`，再运行 `pi`。
+
+## 商标与许可范围
+
+Kling, KLING AI, 可灵 and related marks are trademarks of KLING AI Pte Ltd and
+its affiliates. This license covers the plugin source in this repository only,
+not the Kling AI service or its generated content.
