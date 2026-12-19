@@ -2,6 +2,8 @@
 
 [简体中文 · 国内区使用指南](https://github.com/klingai-dev/pi-plugin/blob/main/README.zh-CN.md)
 
+> **🔥 Now Supporting Kling 4.5 Preview (Members & Non-Members)** — Single-shot **3–45s cinematic video** with **16K-token prompt adherence**, **native multilingual dialogue, lip-sync, stereo music & SFX**, **480p Draft Mode → 1080p Final upgrade**, **first/last-frame I2V**, and **multi-image reference** (where enabled in live `who_am_i`). Also includes **Kling Image 4.0**, **Kling 4.0 Omni-Ref**, **Kling Audio 1.0**, and **Motion Control**.
+
 Create images, videos, and audio, use reference media and reusable Elements, and track
 your Kling AI tasks from [Pi](https://pi.dev). One Pi package supports both
 Global and China accounts. It includes the remote MCP connection and Agent
