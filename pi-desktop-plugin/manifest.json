@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "pi.kling-video",
+  "name": "可灵视频专家",
+  "version": "1.0.0",
+  "description": "可灵 AI 官方会话专家插件：基于 PI-Desktop Session Experts 与 Private Remote MCP，按国际站 (kling.ai/mcp/plugin) 与中国大陆 (klingai.com/mcp/plugin) 双区隔离接入 Kling 4.5 Preview、draft_to_final_video、Image 4.0、Omni-Ref 与 Audio 1.0。",
+  "i18n": {
+    "en": {
+      "name": "Kling Video Expert",
+      "description": "Official Kling AI Session Expert with dual-region remote MCP (kling.ai/mcp/plugin & klingai.com/mcp/plugin), Kling 4.5 Preview, draft_to_final_video, Image 4.0, Omni-Ref, and Audio 1.0."
+    },
+    "zh-CN": {
+      "name": "可灵视频专家",
+      "description": "可灵 AI 官方会话专家插件：双区远程 MCP 接入（kling.ai/mcp/plugin 与 klingai.com/mcp/plugin），支持 Kling 4.5 Preview、480p 草稿升级 1080p、Image 4.0、Omni-Ref 与 Audio 1.0。"
+    }
+  },
+  "author": {
+    "name": "KLING AI Open Platform & MCP Ecosystem Team"
+  },
+  "homepage": "https://github.com/klingai-dev/pi-plugin",
+  "repository": "https://github.com/klingai-dev/pi-plugin",
+  "main": "main.js",
+  "icon": "assets/kling-video-expert.svg",
+  "permissions": [
+    "agent.expert",
+    "mcp.server.remote",
+    "net.fetch"
+  ],
+  "net": {
+    "domains": [
+      "kling.ai",
+      "klingai.com"
+    ]
+  },
+  "engines": {
+    "piDesktop": ">=0.25.0-beta.5"
+  },
+  "activationEvents": [
+    "onStartup"
+  ],
+  "contributes": {
+    "experts": [
+      {
+        "id": "kling-video-expert",
+        "label": "可灵视频专家",
+        "description": "专注于可灵 AI 全链路视频、图像、主体一致性（Omni-Ref / Elements）与声画同步创作的会话专家，严格隔离国际站（kling.ai/mcp/plugin）与中国大陆（klingai.com/mcp/plugin）账号与灵感值。",
+        "avatar": "assets/kling-video-expert.svg",
+        "latest": "1.0.0",
+        "versions": {
+          "1.0.0": {
+            "entry": "experts/kling-video/index.mjs",
+            "promptFile": "experts/kling-video/prompt.md",
+            "baseModes": {
+              "allowed": [
+                "agent",
+                "ptc"
+              ],
+              "preferred": "agent"
+            },
+            "privateTools": [
+              {
+                "name": "kling_region_brief",
+                "description": "Inspect official Kling AI regional /mcp/plugin endpoints and safe pre-generation workflow rules.",
+                "risk": "low",
+                "planSafeActions": [
+                  "check"
+                ],
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "check"
+                      ]
+                    },
+                    "region": {
+                      "type": "string",
+                      "enum": [
+                        "global",
+                        "china"
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "privateMcpServers": [
+              {
+                "id": "kling_ai",
+                "label": "Kling AI (Global)",
+                "transport": "http",
+                "url": "https://kling.ai/mcp/plugin",
+                "headers": {
+                  "X-Kling-Integration": "Plugin-Pi-Desktop"
+                }
+              },
+              {
+                "id": "kling_ai_cn",
+                "label": "可灵 AI (中国大陆)",
+                "transport": "http",
+                "url": "https://klingai.com/mcp/plugin",
+                "headers": {
+                  "X-Kling-Integration": "Plugin-Pi-Desktop"
+                }
+              }
+            ],
+            "roles": {
+              "main": {
+                "tools": [
+                  "kling_region_brief"
+                ],
+                "mcp": [
+                  "kling_ai",
+                  "kling_ai_cn"
+                ]
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
