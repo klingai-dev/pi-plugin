@@ -12,7 +12,10 @@ Run `/kling-region` to verify the selected account region, then run
 `/mcp-auth kling-ai` and complete the browser OAuth flow. Use
 `/mcp logout kling-ai` before an intentional account or region switch. If OAuth
 returns `invalid_target`, do not invent an `oauth_resource` override; report the
-Pi diagnostic and verify the current Kling protected-resource metadata.
+Pi diagnostic and verify the current Kling protected-resource metadata. On OAuth
+missing-scope errors (`insufficient_scope`), guide the user to disconnect and
+reconnect with full access, and do not call `feedback` (never frame `feedback`
+as a support ticket to restore access).
 
 ## Region appears wrong
 
@@ -33,7 +36,8 @@ into host configuration.
 
 ## Parameter or resolution rejected
 
-- Check the submitted top-level `model` for omission, null, empty, or whitespace-only values. Compare the required `arguments[]`, including `prompt` when required, and the exact required `inputs[]` slots against the selected model. For example, `image_1` and `first_image` are separate slots.
+- On `InvalidWhoAmITools`, check the `tools` parameter passed to `who_am_i`: pass `{}` when unsure of the filter scope, or a strict string array of exact tool names from `tools/list` (never comma-joined strings, `mcp__` prefixes, or deprecated names).
+- Check the submitted top-level `model` for omission, null, empty, or whitespace-only values. Compare all `required: true` `arguments[]`, including `prompt` when required, and the exact required `inputs[]` slots against the selected model to avoid `InvalidParameter`. For example, `image_1` and `first_image` are separate slots; use `workRef` only for `draft_to_final_video` / `audio_edit` (`source_work`), never inside image or video input slots.
 - For a resolution rejection, including on image-to-video Flash models, refresh `who_am_i` and compare the actual submitted value with the field, enum, and applicable conditions for the same account, connection, tool, and model. If the value matches and is still rejected, retain the trace ID and sanitized fields for the service maintainer. Ask the user to choose if their requested specification is unavailable.
 - To locate a missing or changed field, compare the model's tool-call arguments with the client's outbound MCP arguments and the same turn's schema `required` list where available. Preserve the original prompt, mode, and reference roles. Correct the rejected field only and follow the core approval rule before any new submission.
 
@@ -79,9 +83,9 @@ For a provider failure, return the sanitized message and preserve task IDs. Trea
 
 ## Insufficient credits, queue full, or rate limited
 
-- For insufficient credits, use the current balance from `query_membership_and_credits` and the service response. Monthly plan credits do not establish the balance. Follow [resuming a paused generation](tool-workflows.md#resuming-a-paused-generation) and report the actual submission state.
-- For a full generation queue, retain the request settings and known task number. Report whether the request was rejected, queued, or remains unconfirmed based on the service response. Follow the same resume workflow if the user asks to continue.
-- If a status query is rate limited, stop querying this turn and report the last confirmed state and task number.
+- For insufficient credits, use the current balance from `query_membership_and_credits` and the service response. Monthly plan credits do not establish the balance. Follow [resuming a paused generation](tool-workflows.md#resuming-a-paused-generation) and report the actual submission state. If no generation was submitted in this chat while `query_membership_and_credits` balance changes, clarify that this chat initiated no charge and credits are shared in real time across the Kling AI app and web.
+- For a full generation queue (`TASK.MembershipQueueLimit`), keep multi-shot or batch video tasks serial or concurrency `<= 2`, immediately stop submitting further tasks, and wait for running `generationId`s to reach a terminal state before continuing (never spam retries). Retain the request settings and known task number, and report whether the request was rejected, queued, or remains unconfirmed based on the service response. Follow the same resume workflow if the user asks to continue.
+- When no auto-refreshing widget handles polling, keep image/audio `query_tasks` intervals `>= 5–8s` and video `query_tasks` first check and every interval `>= 15s`. If a status query is rate limited (`RateLimitExceeded` / 429), wait `>= 20s` before re-checking; on repeated rate-limiting, stop querying this turn and report the last confirmed state and task number.
 
 ## Result link expired
 

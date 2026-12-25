@@ -1,6 +1,6 @@
 {
   "name": "kling-ai-pi",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "type": "module",
   "description": "🔥 Kling 4.5 Preview (3–45s cinematic video, native audio & multi-image ref) — Create images (Kling Image 4.0), videos (Kling 4.5 Preview / 4.0), and audio (Audio 1.0) in Pi with OAuth, MCP Apps, and China/Global regions.",
   "license": "MIT",
